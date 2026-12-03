@@ -7,7 +7,7 @@ Chaque élève publie un article sur son propre site Framer. Ce dépôt rassembl
 ```
 Sites Framer des élèves ──(GitHub Actions, toutes les heures)──► copies HTML
                                                                      │
-coursweb.github.io/climate-zine/  ◄── lit les copies, pagine en A5 (Paged.js),
+cours-web.ch/climate-zine/  ◄── lit les copies, pagine en A5 (Paged.js),
         ▲                               impose sur A4, ouvre l'impression
         │
 bouton « Imprimer la publication » (bouton.js, inclus dans chaque site Framer)
@@ -19,10 +19,10 @@ Le navigateur interdit à une page de lire le contenu d'un autre domaine, et Fra
 
 1. Créer le dépôt `climate-zine` sur le compte GitHub et y pousser ces fichiers.
 2. **Settings → Pages → Build and deployment → Source : GitHub Actions.**
-3. Onglet **Actions → Zine → Run workflow**. Après une minute, le site est en ligne sur `https://coursweb.github.io/climate-zine/`.
+3. Onglet **Actions → Zine → Run workflow**. Après une minute, le site est en ligne sur `https://cours-web.ch/climate-zine/`.
 4. Dans chaque site Framer : **Site Settings → General → Custom Code → End of `<body>` tag** :
    ```html
-   <script src="https://coursweb.github.io/climate-zine/bouton.js" defer></script>
+   <script src="https://cours-web.ch/climate-zine/bouton.js" defer></script>
    ```
 5. Dans chaque site Framer, nommer **zine** (panneau Layers) le cadre qui contient l'article. Seul ce cadre est imprimé : menus, pieds de page, etc. sont ignorés. À défaut, tout le contenu de la page est pris.
 

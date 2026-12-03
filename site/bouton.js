@@ -5,7 +5,7 @@
    À coller dans chaque site Framer (Site Settings → General → Custom Code,
    « End of <body> tag ») :
 
-   <script src="https://coursweb.github.io/climate-zine/bouton.js" defer></script>
+   <script src="https://cours-web.ch/climate-zine/bouton.js" defer></script>
 
    Le bouton ouvre la page d'impression (hébergée sur GitHub Pages, à côté de
    ce fichier), qui rassemble les pages de tous les sites et lance l'impression.
