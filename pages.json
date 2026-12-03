@@ -1,0 +1,10 @@
+{
+  "selecteurs": ["[data-framer-name=\"zine\"]", "main", "#main"],
+  "pages": [
+    "https://cz-madamefrigo.framer.website/",
+    "https://cz-scarabeejaponais.framer.website/",
+    "https://climate-zine.framer.website/insectes",
+    "https://cz-amphibiens.framer.website/",
+    "https://cz-vd-desimp.framer.website/"
+  ]
+}

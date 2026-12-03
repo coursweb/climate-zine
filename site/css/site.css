@@ -1,0 +1,116 @@
+/* =========================================================
+   SITE — lecture à l'écran
+   ========================================================= */
+
+:root {
+  --encre: #141414;
+  --accent: #ff5a36;
+  --fond: #f4f1ea;
+  --sans: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Literata", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--encre); font-family: var(--serif); }
+
+/* ---------- Barre d'outils ---------- */
+.barre {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+  padding: .6rem 1rem;
+  background: var(--encre); color: #fff;
+  font-family: var(--sans);
+}
+.barre-titre { font-weight: 700; font-size: 1.2rem; margin-right: auto; color: var(--accent); }
+.barre button {
+  font: 500 .85rem var(--sans);
+  padding: .45rem .8rem;
+  border: 1px solid #555; border-radius: 3px;
+  background: transparent; color: #fff; cursor: pointer;
+}
+.barre button:hover { border-color: #fff; }
+.barre button[aria-pressed="true"] { background: #fff; color: var(--encre); }
+.barre button.principal { background: var(--accent); border-color: var(--accent); color: #fff; }
+.barre button:disabled { opacity: .4; cursor: wait; }
+.barre-etat { width: 100%; font-size: .75rem; opacity: .7; min-height: 1em; }
+@media (min-width: 900px) { .barre-etat { width: auto; } }
+
+/* ---------- Mise en page web ---------- */
+.site { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem 6rem; font-size: 1.1rem; line-height: 1.6; }
+
+.couverture { background: var(--accent); color: #fff; padding: 2rem; margin: 0 -1.25rem 3rem; }
+.couverture h1 { font: 700 clamp(5rem, 20vw, 10rem)/.85 var(--sans); letter-spacing: -.04em; margin: 1rem 0; }
+.cv-numero { font: 500 .8rem var(--sans); letter-spacing: .1em; text-transform: uppercase; margin: 0; }
+.cv-sous-titre { font: 500 1.3rem/1.25 var(--sans); max-width: 26rem; margin: 0; }
+.cv-motif { height: 4rem; margin-top: 2rem; background: repeating-linear-gradient(90deg, #fff 0 6px, transparent 6px 24px); }
+
+.sommaire h2 { font: 700 1.6rem var(--sans); }
+.sommaire ol { padding-left: 1.5rem; font-family: var(--sans); }
+.sommaire a { color: inherit; }
+.ours { font: .85rem var(--sans); opacity: .6; }
+
+article { border-top: 3px solid var(--encre); margin-top: 4rem; padding-top: 1.5rem; }
+.numero { font: 700 2.5rem/1 var(--sans); color: var(--accent); margin: 0; }
+article h2 { font: 700 2.2rem/1.05 var(--sans); letter-spacing: -.02em; margin: .5rem 0; }
+.auteur { font: 500 .8rem var(--sans); text-transform: uppercase; letter-spacing: .08em; }
+.chapo { font-style: italic; font-size: 1.3rem; line-height: 1.4; }
+article h3 { font: 700 1rem var(--sans); text-transform: uppercase; letter-spacing: .06em; margin-top: 2rem; }
+blockquote { font: 700 1.6rem/1.15 var(--sans); color: var(--accent); margin: 2rem 0; }
+figure { margin: 2rem 0; }
+.visuel {
+  height: 14rem;
+  background:
+    radial-gradient(circle at 30% 40%, var(--c) 0 5rem, transparent 5.05rem),
+    repeating-linear-gradient(45deg, var(--encre) 0 1px, transparent 1px 8px);
+}
+figcaption { font: .8rem var(--sans); opacity: .6; margin-top: .4rem; }
+
+.dos { background: var(--encre); color: #fff; padding: 2rem; margin: 4rem -1.25rem 0; font-family: var(--sans); }
+.dos-titre { font: 700 3rem/1 var(--sans); color: var(--accent); margin: 0 0 1rem; }
+
+/* =========================================================
+   MODES « PAGES » (aperçu A5 et planches)
+   ========================================================= */
+body.mode-pages { background: #8a8a8a; }
+body.mode-pages .site { display: none; }
+#rendu { display: none; }
+body.mode-pages #rendu { display: block; padding: 2rem 0 6rem; }
+
+@media screen {
+/* Aperçu A5 : pages en vis-à-vis, comme un livre ouvert */
+body.mode-apercu .pagedjs_pages {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  width: calc(var(--pagedjs-width) * 2 + 4px);
+  margin: 0 auto;
+}
+body.mode-apercu .pagedjs_page { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.25); margin-bottom: 1.5rem; }
+body.mode-apercu .pagedjs_first_page { margin-left: var(--pagedjs-width); }
+
+}
+
+/* Planches imposées à l'écran */
+.planches { display: flex; flex-direction: column; align-items: center; gap: 3rem; padding-top: 1.5rem; }
+.feuille {
+  position: relative;
+  display: flex;
+  justify-content: center;        /* 2 × 148 mm centrés sur 297 mm : le pli tombe au milieu */
+  width: 297mm; height: 210mm;
+  background: #fff;
+  box-shadow: 0 3px 14px rgba(0,0,0,.3);
+}
+.feuille > .pagedjs_page { flex: none; margin: 0 !important; box-shadow: none !important; }
+.feuille::after {                 /* ligne de pli, écran seulement */
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+  border-left: 1px dashed rgba(0,0,0,.35); pointer-events: none;
+}
+.etiquette {
+  position: absolute; bottom: calc(100% + .4rem); left: 0;
+  font: 500 .8rem var(--sans); color: #fff;
+}
+.page-blanche { background: #fff; }
+
+@media print {
+  .barre, .etiquette { display: none !important; }
+  body.mode-pages { background: #fff; }
+  body.mode-pages #rendu { padding: 0; }
+}

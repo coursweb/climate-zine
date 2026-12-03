@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pli — un zine web-to-print</title>
+
+  <!-- Polices (repli sur les polices système si le CDN est inaccessible) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/500.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/700.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/literata@5/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/literata@5/400-italic.css">
+
+  <!-- Styles du SITE (lecture à l'écran) -->
+  <link rel="stylesheet" href="css/site.css">
+
+  <!--
+    Styles de la PUBLICATION A5.
+    Ils sont désactivés pour le navigateur (media="not all") et transmis à Paged.js par zine.js.
+    Pourquoi ici et pas dans un fichier .css ? Pour que le prototype fonctionne aussi
+    en ouvrant index.html directement depuis le disque (file://), où Paged.js ne peut pas
+    télécharger de feuille de style.
+  -->
+  <style id="zine-css" media="not all">
+/* =========================================================
+   PUBLICATION A5 — styles appliqués par Paged.js
+   (format fini : A5 vertical, 148 × 210 mm)
+   ========================================================= */
+
+:root {
+  --encre: #141414;
+  --accent: #ff5a36;
+  --gris: #6b6b6b;
+  --sans: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Literata", Georgia, "Times New Roman", serif;
+}
+
+/* ---------- Pages ---------- */
+@page {
+  size: A5;                     /* 148mm 210mm */
+  margin: 16mm 13mm 19mm 13mm;
+}
+
+/* Petit fond de cahier : marge intérieure (côté pli) plus large */
+@page :left {
+  margin-left: 13mm;
+  margin-right: 16mm;
+  @bottom-left {
+    content: counter(page);
+    font: 500 8pt var(--sans);
+    color: var(--encre);
+  }
+  @top-left {
+    content: "Pli — N° 01";
+    font: 500 7pt var(--sans);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gris);
+  }
+}
+
+@page :right {
+  margin-left: 16mm;
+  margin-right: 13mm;
+  @bottom-right {
+    content: counter(page);
+    font: 500 8pt var(--sans);
+    color: var(--encre);
+  }
+  @top-right {
+    content: string(titre);
+    font: 500 7pt var(--sans);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gris);
+  }
+}
+
+/* Pages sans folio ni titre courant.
+   Les pages pleine page (couverture, dos) sont aussi déclarées en :left / :right,
+   sinon les marges de @page :left / :right l'emportent sur margin: 0. */
+@page couverture { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+@page couverture:left { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+@page couverture:right { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+@page dos { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+@page dos:left { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+@page dos:right { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+@page sommaire { @top-left { content: none; } @top-right { content: none; } }
+@page sommaire:left { @top-left { content: none; } @top-right { content: none; } }
+@page sommaire:right { @top-left { content: none; } @top-right { content: none; } }
+@page :blank { @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+
+/* ---------- Texte courant ---------- */
+#publication, .pagedjs_page {
+  font-family: var(--serif);
+  font-size: 9.5pt;
+  line-height: 1.45;
+  color: var(--encre);
+  hyphens: auto;
+}
+
+p { margin: 0; orphans: 3; widows: 3; }
+p + p { text-indent: 1.2em; }
+
+/* ---------- Couverture ---------- */
+.couverture {
+  page: couverture;
+  height: 209mm;   /* un peu moins que 210 mm : sinon le bloc déborde d'un pixel et crée une page de plus */
+  box-sizing: border-box;
+  padding: 14mm 12mm;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+.couverture h1 {
+  font: 700 96pt/0.85 var(--sans);
+  letter-spacing: -.04em;
+  margin: 8mm 0 0;
+}
+.cv-numero { font: 500 8pt var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+.cv-sous-titre { font: 500 13pt/1.2 var(--sans); max-width: 85mm; margin-top: 6mm; }
+.cv-motif {
+  margin-top: auto;
+  height: 70mm;
+  background:
+    repeating-linear-gradient(90deg, #fff 0 2mm, transparent 2mm 8mm);
+  opacity: .9;
+}
+
+/* ---------- Sommaire ---------- */
+.sommaire { page: sommaire; }
+.sommaire h2 { font: 700 20pt/1 var(--sans); margin: 0 0 6mm; }
+.sommaire ol { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+.sommaire li {
+  counter-increment: s;
+  font: 500 8.5pt/1.3 var(--sans);
+  padding: 1.6mm 0;
+  border-bottom: .25pt solid #bbb;
+}
+.sommaire a { color: inherit; text-decoration: none; display: flex; gap: 3mm; }
+.sommaire a::before { content: counter(s, decimal-leading-zero); color: var(--accent); }
+.sommaire a .t { flex: 1; }
+/* Numéro de page calculé automatiquement par Paged.js */
+.sommaire a::after { content: target-counter(attr(href url), page); }
+.ours { font: 400 7pt/1.4 var(--sans); color: var(--gris); margin-top: 6mm; }
+
+/* ---------- Articles ---------- */
+article { break-before: page; }
+article h1, article h2:first-of-type {
+  string-set: titre content(text);   /* alimente le titre courant */
+  font: 700 19pt/1.02 var(--sans);
+  letter-spacing: -.02em;
+  margin: 0 0 3mm;
+}
+article h2:not(:first-of-type) { font: 700 13pt/1.1 var(--sans); margin: 5mm 0 2mm; break-after: avoid; }
+article img { max-width: 100%; height: auto; display: block; margin: 4mm 0; break-inside: avoid; }
+.numero { font: 700 30pt/1 var(--sans); color: var(--accent); margin-bottom: 4mm; }
+.auteur { font: 500 7.5pt var(--sans); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4mm; }
+.chapo { font-style: italic; font-size: 11pt; line-height: 1.35; margin-bottom: 5mm; text-indent: 0 !important; }
+.chapo + p { text-indent: 0; }
+
+article h3 {
+  font: 700 9.5pt var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin: 5mm 0 1.5mm;
+  break-after: avoid;
+}
+article h3 + p { text-indent: 0; }
+
+blockquote {
+  font: 700 13pt/1.15 var(--sans);
+  color: var(--accent);
+  margin: 4mm 0;
+  padding: 0;
+  break-inside: avoid;
+}
+blockquote + p { text-indent: 0; }
+
+figure { margin: 4mm 0; break-inside: avoid; }
+.visuel {
+  height: 38mm;
+  background:
+    radial-gradient(circle at 30% 40%, var(--c) 0 14mm, transparent 14.2mm),
+    repeating-linear-gradient(45deg, var(--encre) 0 .4mm, transparent .4mm 2.2mm);
+}
+figcaption { font: 400 7pt var(--sans); color: var(--gris); margin-top: 1.5mm; }
+
+/* ---------- 4e de couverture ---------- */
+.dos {
+  page: dos;
+  /* Pas de hauteur fixe ni de flex : Paged.js fragmente mal ces blocs.
+     Le fond noir est porté par la page (voir plus bas), le texte est poussé vers le bas. */
+  padding: 150mm 12mm 0;
+  color: #fff;
+  font: 500 9pt/1.4 var(--sans);
+}
+.dos p + p { text-indent: 0; }
+.dos-titre { font: 700 40pt/1 var(--sans); color: var(--accent); margin-bottom: 4mm; }
+.dos-colophon { margin-top: 4mm; font-size: 7pt; opacity: .7; }
+
+/* Le fond des pages pleines couvre aussi le millimètre restant */
+.pagedjs_couverture_page .pagedjs_sheet { background: #ff5a36; }
+.pagedjs_dos_page .pagedjs_sheet { background: #141414; }
+
+  </style>
+</head>
+<body>
+
+  <!-- Barre d'outils (jamais imprimée) -->
+  <nav class="barre" aria-label="Outils de publication">
+    <span class="barre-titre">Pli</span>
+    <button type="button" data-action="site">Site</button>
+    <button type="button" data-action="apercu">Aperçu A5</button>
+    <button type="button" data-action="planches">Planches imposées</button>
+    <button type="button" data-action="imprimer" class="principal">Imprimer la publication</button>
+    <span class="barre-etat" aria-live="polite"></span>
+  </nav>
+
+  <!-- ====== SITE ====== -->
+  <main class="site">
+    <!-- Tout ce qui est dans #publication est imprimé ; le reste ne sert qu'au site. -->
+    <div id="publication">
+
+      <section class="couverture">
+        <p class="cv-numero">N° 01 — Hiver 2026</p>
+        <h1>Pli</h1>
+        <p class="cv-sous-titre">Seize textes sur le web, le papier et ce qui se passe entre les deux</p>
+        <div class="cv-motif" aria-hidden="true"></div>
+      </section>
+
+      <section class="sommaire">
+        <h2>Sommaire</h2>
+        <!-- Rempli automatiquement par zine.js à partir des articles -->
+        <ol id="sommaire-liste"></ol>
+        <p class="ours">Pli est un prototype de publication web-to-print. Les textes sont des textes de démonstration.</p>
+      </section>
+
+      <!-- Articles. Si CONFIG.pages (zine.js) contient des URL, ce bloc est
+           remplacé par le contenu chargé depuis ces pages. -->
+      <div id="articles">
+
+    <article id="article-01">
+      <p class="numero">01</p>
+      <h2>Le papier se souvient</h2>
+      <p class="auteur">Lena Varga</p>
+      <p class="chapo">Sur la mémoire matérielle des imprimés et ce qu&#x27;elle change à notre façon d&#x27;écrire pour l&#x27;écran.</p>
+      <p>Ce qui compte n&#x27;est pas la perfection technique mais la circulation des idées. Entre ces deux logiques, la publication web-to-print cherche un terrain d&#x27;entente. Le même document HTML peut servir de site consultable et de maquette prête à imprimer.</p><p>La difficulté ne tient pas tant au code qu&#x27;aux décisions éditoriales qu&#x27;il oblige à prendre. Le zine a toujours été le lieu de l&#x27;expérimentation à petits moyens. Chaque règle doit résister à des contenus imprévus : un titre trop long, une citation interminable. Entre ces deux logiques, la publication web-to-print cherche un terrain d&#x27;entente. Une maquette ne se juge vraiment qu&#x27;une fois tenue entre les mains.</p><blockquote>L&#x27;écran ment sur les proportions ; le papier, jamais.</blockquote><p>Il suffit de quelques règles CSS bien placées pour que le navigateur raisonne en pages plutôt qu&#x27;en défilement. Les compteurs CSS numérotent les pages, les chaînes nommées alimentent les titres courants. Pourtant, les outils du web permettent aujourd&#x27;hui une précision qu&#x27;on n&#x27;osait pas espérer.</p><figure><div class="visuel" style="--c:#ff5a36"></div><figcaption>Fig. 1 — Visuel de démonstration.</figcaption></figure><p>Les marges intérieures doivent être un peu plus généreuses, sinon le texte disparaît dans le pli. Il suffit de quelques règles CSS bien placées pour que le navigateur raisonne en pages plutôt qu&#x27;en défilement. Cet aller-retour constant entre les deux supports est formateur.</p><h3>Le détail qui compte</h3><p>Il apprend à penser la mise en page comme un système plutôt que comme une suite de cas particuliers. Où commence un article, où s&#x27;arrête-t-il, et que faire de la dernière ligne isolée en haut d&#x27;une page ? Faire soi-même l&#x27;imposition, c&#x27;est redécouvrir la matérialité du livre.</p><p>Chaque règle doit résister à des contenus imprévus : un titre trop long, une citation interminable. Entre ces deux logiques, la publication web-to-print cherche un terrain d&#x27;entente. Il apprend à penser la mise en page comme un système plutôt que comme une suite de cas particuliers. Ce qui compte n&#x27;est pas la perfection technique mais la circulation des idées. Faire soi-même l&#x27;imposition, c&#x27;est redécouvrir la matérialité du livre.</p>
+    </article>
+
+    <article id="article-02">
+      <p class="numero">02</p>
+      <h2>Une grille pour deux supports</h2>
+      <p class="auteur">Malik Brun</p>
+      <p class="chapo">Concevoir une seule mise en page qui tienne à la fois dans un navigateur et sur une feuille pliée.</p>
+      <p>Les typographes appellent cela une veuve, et ils la chassent depuis des siècles. Au-delà d&#x27;une dizaine de feuilles, il vaut mieux le compenser ou massicoter la tranche. Pourtant, les outils du web permettent aujourd&#x27;hui une précision qu&#x27;on n&#x27;osait pas espérer. Le format A5 impose une certaine économie : des lignes courtes, des titres francs, peu d&#x27;ornements. On mesure alors l&#x27;écart entre ce qu&#x27;on croyait voir et ce qu&#x27;on lit réellement.</p><p>Il apprend à penser la mise en page comme un système plutôt que comme une suite de cas particuliers. Le choix du papier influence autant la lecture que celui du caractère. Cet aller-retour constant entre les deux supports est formateur.</p><blockquote>L&#x27;écran ment sur les proportions ; le papier, jamais.</blockquote><p>Chaque règle doit résister à des contenus imprévus : un titre trop long, une citation interminable. Il apprend à penser la mise en page comme un système plutôt que comme une suite de cas particuliers. C&#x27;est tout le paradoxe de l&#x27;imposition : préparer le désordre pour obtenir l&#x27;ordre une fois le cahier plié.</p><p>La difficulté ne tient pas tant au code qu&#x27;aux décisions éditoriales qu&#x27;il oblige à prendre. Cet aller-retour constant entre les deux supports est formateur. Le même document HTML peut servir de site consultable et de maquette prête à imprimer. Il apprend à penser la mise en page comme un système plutôt que comme une suite de cas particuliers.</p><h3>En pratique</h3>
+    </article>
+
+    <article id="article-03">
+      <p class="numero">03</p>
+      <h2>Éloge de la photocopieuse</h2>
+      <p class="auteur">Inès Rochat</p>
+      <p class="chapo">Le toner, le grain, les noirs bouchés : petite histoire d&#x27;un outil de publication radical.</p>
+      <p>On mesure alors l&#x27;écart entre ce qu&#x27;on croyait voir et ce qu&#x27;on lit réellement. Les compteurs CSS numérotent les pages, les chaînes nommées alimentent les titres courants. Un papier trop fin laisse transparaître le verso et brouille les gris. Il reste quelques limites, notamment dans la gestion fine des images et des notes.</p><p>Il reste quelques limites, notamment dans la gestion fine des images et des notes. Le zine a toujours été le lieu de l&#x27;expérimentation à petits moyens. Le choix du papier influence autant la lecture que celui du caractère. Les marges intérieures doivent être un peu plus généreuses, sinon le texte disparaît dans le pli. Sur une feuille A4 pliée en deux, chaque face accueille deux pages qui ne se suivent presque jamais.</p><blockquote>L&#x27;écran ment sur les proportions ; le papier, jamais.</blockquote><p>Il apprend à penser la mise en page comme un système plutôt que comme une suite de cas particuliers. Le choix du papier influence autant la lecture que celui du caractère. L&#x27;écran ment sur les proportions ; le papier, jamais.</p><p>Un papier trop épais résiste au pliage et fait bâiller le cahier. Un sommaire peut même renvoyer automatiquement au bon folio, sans aucune saisie manuelle. Au-delà d&#x27;une dizaine de feuilles, il vaut mieux le compenser ou massicoter la tranche. C&#x27;est là que le design devient véritablement robuste.</p><h3>En pratique</h3><p>Une maquette ne se juge vraiment qu&#x27;une fois tenue entre les mains. Pourtant, les outils du web permettent aujourd&#x27;hui une précision qu&#x27;on n&#x27;osait pas espérer. Cette contrainte a ses vertus, car elle oblige à hiérarchiser l&#x27;information avec soin.</p>
+    </article>
+
+    <article id="article-04">
+      <p class="numero">04</p>
+      <h2>CSS a appris à compter les pages</h2>
+      <p class="auteur">Théo Morand</p>
+      <p class="chapo">Des règles @page aux compteurs : ce que le web sait faire du papier, et ce qu&#x27;il ignore encore.</p>
+      <p>Le plus important est de tester tôt, d&#x27;imprimer souvent et de plier chaque épreuve. Pourtant, les outils du web permettent aujourd&#x27;hui une précision qu&#x27;on n&#x27;osait pas espérer. Le web, lui, préfère le flux continu, l&#x27;ajustement permanent et la promesse d&#x27;une version suivante.</p><p>Le même document HTML peut servir de site consultable et de maquette prête à imprimer. Cet aller-retour constant entre les deux supports est formateur. Il apprend à penser la mise en page comme un système plutôt que comme une suite de cas particuliers. Un papier trop fin laisse transparaître le verso et brouille les gris. Un papier trop épais résiste au pliage et fait bâiller le cahier.</p><blockquote>Une maquette ne se juge qu&#x27;entre les mains.</blockquote><p>Le plus important est de tester tôt, d&#x27;imprimer souvent et de plier chaque épreuve. Chaque règle doit résister à des contenus imprévus : un titre trop long, une citation interminable. Il reste quelques limites, notamment dans la gestion fine des images et des notes. Le même document HTML peut servir de site consultable et de maquette prête à imprimer. Il suffit de quelques règles CSS bien placées pour que le navigateur raisonne en pages plutôt qu&#x27;en défilement.</p><figure><div class="visuel" style="--c:#f2b705"></div><figcaption>Fig. 4 — Visuel de démonstration.</figcaption></figure><p>Mais pour un recueil d&#x27;articles, la chaîne fonctionne étonnamment bien. Le même document HTML peut servir de site consultable et de maquette prête à imprimer. Entre ces deux logiques, la publication web-to-print cherche un terrain d&#x27;entente. Le choix du papier influence autant la lecture que celui du caractère.</p><h3>Le détail qui compte</h3><p>Photocopié, agrafé, distribué de la main à la main, il échappe aux circuits classiques de l&#x27;édition. Entre les deux, un 80 ou 90 grammes offre un compromis honnête pour la plupart des projets. On la feuillette, on l&#x27;annote, on la prête, puis on la retrouve des années plus tard au fond d&#x27;un tiroir. Il reste quelques limites, notamment dans la gestion fine des images et des notes.</p><p>Cette contrainte a ses vertus, car elle oblige à hiérarchiser l&#x27;information avec soin. Et c&#x27;est sans doute la meilleure raison de faire imprimer le web. Où commence un article, où s&#x27;arrête-t-il, et que faire de la dernière ligne isolée en haut d&#x27;une page ? Le plus important est de tester tôt, d&#x27;imprimer souvent et de plier chaque épreuve.</p>
+    </article>
+
+    <article id="article-05">
+      <p class="numero">05</p>
+      <h2>Plier, emboîter, agrafer</h2>
+      <p class="auteur">Sara Keller</p>
+      <p class="chapo">Le cahier piqué à cheval expliqué sans jargon, avec une feuille A4 et un peu de patience.</p>
+      <p>Au-delà d&#x27;une dizaine de feuilles, il vaut mieux le compenser ou massicoter la tranche. Les typographes appellent cela une veuve, et ils la chassent depuis des siècles. Les marges intérieures doivent être un peu plus généreuses, sinon le texte disparaît dans le pli.</p><p>Ce qui compte n&#x27;est pas la perfection technique mais la circulation des idées. Le plus important est de tester tôt, d&#x27;imprimer souvent et de plier chaque épreuve. Il suffit de quelques règles CSS bien placées pour que le navigateur raisonne en pages plutôt qu&#x27;en défilement. Cette contrainte a ses vertus, car elle oblige à hiérarchiser l&#x27;information avec soin.</p><blockquote>Le blanc fait partie du texte.</blockquote><p>Cet aller-retour constant entre les deux supports est formateur. Ce décalage, qu&#x27;on appelle la chasse, reste négligeable pour un petit cahier. Les typographes appellent cela une veuve, et ils la chassent depuis des siècles. Les compteurs CSS numérotent les pages, les chaînes nommées alimentent les titres courants.</p><p>Ce décalage, qu&#x27;on appelle la chasse, reste négligeable pour un petit cahier. Pourtant, les outils du web permettent aujourd&#x27;hui une précision qu&#x27;on n&#x27;osait pas espérer. Entre les deux, un 80 ou 90 grammes offre un compromis honnête pour la plupart des projets. Photocopié, agrafé, distribué de la main à la main, il échappe aux circuits classiques de l&#x27;édition. Faire soi-même l&#x27;imposition, c&#x27;est redécouvrir la matérialité du livre.</p><h3>Une méthode</h3>
+    </article>
+
+    <article id="article-06">
+      <p class="numero">06</p>
+      <h2>Le blanc n&#x27;est jamais vide</h2>
+      <p class="auteur">Noé Delacroix</p>
+      <p class="chapo">Marges, gouttières et respirations : pourquoi l&#x27;espace compte plus que les signes.</p>
+      <p>Le format A5 impose une certaine économie : des lignes courtes, des titres francs, peu d&#x27;ornements. Faire soi-même l&#x27;imposition, c&#x27;est redécouvrir la matérialité du livre. Une page imprimée ne se met pas à jour, et c&#x27;est précisément ce qui lui donne du poids.</p><p>Chaque règle doit résister à des contenus imprévus : un titre trop long, une citation interminable. Sur une feuille A4 pliée en deux, chaque face accueille deux pages qui ne se suivent presque jamais. On oublie souvent que le papier a une épaisseur, et que les feuilles du centre dépassent légèrement. Au-delà d&#x27;une dizaine de feuilles, il vaut mieux le compenser ou massicoter la tranche.</p><blockquote>Préparer le désordre pour obtenir l&#x27;ordre.</blockquote><p>Pourtant, les outils du web permettent aujourd&#x27;hui une précision qu&#x27;on n&#x27;osait pas espérer. On mesure alors l&#x27;écart entre ce qu&#x27;on croyait voir et ce qu&#x27;on lit réellement. Le zine a toujours été le lieu de l&#x27;expérimentation à petits moyens.</p><p>Il apprend à penser la mise en page comme un système plutôt que comme une suite de cas particuliers. Un papier trop fin laisse transparaître le verso et brouille les gris. Les typographes appellent cela une veuve, et ils la chassent depuis des siècles. Une maquette ne se juge vraiment qu&#x27;une fois tenue entre les mains. Et c&#x27;est sans doute la meilleure raison de faire imprimer le web.</p><h3>En pratique</h3>
+    </article>
+
+    <article id="article-07">
+      <p class="numero">07</p>
+      <h2>Typographie de poche</h2>
+      <p class="auteur">Yara Fontaine</p>
+      <p class="chapo">Choisir un caractère qui reste lisible en corps 9 sur un papier recyclé un peu gris.</p>
+      <p>Cet aller-retour constant entre les deux supports est formateur. Ce qui compte n&#x27;est pas la perfection technique mais la circulation des idées. La difficulté ne tient pas tant au code qu&#x27;aux décisions éditoriales qu&#x27;il oblige à prendre. Mais pour un recueil d&#x27;articles, la chaîne fonctionne étonnamment bien. Entre ces deux logiques, la publication web-to-print cherche un terrain d&#x27;entente.</p><p>Le même document HTML peut servir de site consultable et de maquette prête à imprimer. Les imprimeurs le savent depuis longtemps, mais l&#x27;outil numérique l&#x27;a rendu invisible. Un sommaire peut même renvoyer automatiquement au bon folio, sans aucune saisie manuelle.</p><blockquote>L&#x27;écran ment sur les proportions ; le papier, jamais.</blockquote><p>Un papier trop épais résiste au pliage et fait bâiller le cahier. C&#x27;est là que le design devient véritablement robuste. Entre ces deux logiques, la publication web-to-print cherche un terrain d&#x27;entente.</p><figure><div class="visuel" style="--c:#16a37f"></div><figcaption>Fig. 7 — Visuel de démonstration.</figcaption></figure><p>Une page imprimée ne se met pas à jour, et c&#x27;est précisément ce qui lui donne du poids. Il apprend à penser la mise en page comme un système plutôt que comme une suite de cas particuliers. Le format A5 impose une certaine économie : des lignes courtes, des titres francs, peu d&#x27;ornements.</p><h3>En pratique</h3><p>Et c&#x27;est sans doute la meilleure raison de faire imprimer le web. On la feuillette, on l&#x27;annote, on la prête, puis on la retrouve des années plus tard au fond d&#x27;un tiroir. Le même document HTML peut servir de site consultable et de maquette prête à imprimer. Les imprimeurs le savent depuis longtemps, mais l&#x27;outil numérique l&#x27;a rendu invisible.</p><p>Photocopié, agrafé, distribué de la main à la main, il échappe aux circuits classiques de l&#x27;édition. Le format A5 impose une certaine économie : des lignes courtes, des titres francs, peu d&#x27;ornements. On oublie souvent que le papier a une épaisseur, et que les feuilles du centre dépassent légèrement. Entre les deux, un 80 ou 90 grammes offre un compromis honnête pour la plupart des projets. C&#x27;est là que le design devient véritablement robuste.</p><p>Mais pour un recueil d&#x27;articles, la chaîne fonctionne étonnamment bien. Où commence un article, où s&#x27;arrête-t-il, et que faire de la dernière ligne isolée en haut d&#x27;une page ? Le plus important est de tester tôt, d&#x27;imprimer souvent et de plier chaque épreuve. Il reste quelques limites, notamment dans la gestion fine des images et des notes.</p>
+    </article>
+
+    <article id="article-08">
+      <p class="numero">08</p>
+      <h2>Archives d&#x27;un zine local</h2>
+      <p class="auteur">Paul Imhof</p>
+      <p class="chapo">Trois décennies de petites publications collectées dans une cave lausannoise.</p>
+      <p>Le choix du papier influence autant la lecture que celui du caractère. Il suffit de quelques règles CSS bien placées pour que le navigateur raisonne en pages plutôt qu&#x27;en défilement. Le format A5 impose une certaine économie : des lignes courtes, des titres francs, peu d&#x27;ornements. La difficulté ne tient pas tant au code qu&#x27;aux décisions éditoriales qu&#x27;il oblige à prendre.</p><p>Un papier trop épais résiste au pliage et fait bâiller le cahier. On oublie souvent que le papier a une épaisseur, et que les feuilles du centre dépassent légèrement. Mais pour un recueil d&#x27;articles, la chaîne fonctionne étonnamment bien. Cette contrainte a ses vertus, car elle oblige à hiérarchiser l&#x27;information avec soin. L&#x27;écran ment sur les proportions ; le papier, jamais.</p><blockquote>Préparer le désordre pour obtenir l&#x27;ordre.</blockquote><p>L&#x27;écran ment sur les proportions ; le papier, jamais. Le zine a toujours été le lieu de l&#x27;expérimentation à petits moyens. Le format A5 impose une certaine économie : des lignes courtes, des titres francs, peu d&#x27;ornements.</p><p>On mesure alors l&#x27;écart entre ce qu&#x27;on croyait voir et ce qu&#x27;on lit réellement. On la feuillette, on l&#x27;annote, on la prête, puis on la retrouve des années plus tard au fond d&#x27;un tiroir. L&#x27;écran ment sur les proportions ; le papier, jamais. Le choix du papier influence autant la lecture que celui du caractère. Il suffit de quelques règles CSS bien placées pour que le navigateur raisonne en pages plutôt qu&#x27;en défilement.</p><h3>Et ensuite ?</h3><p>Le zine a toujours été le lieu de l&#x27;expérimentation à petits moyens. Cette contrainte a ses vertus, car elle oblige à hiérarchiser l&#x27;information avec soin. Entre les deux, un 80 ou 90 grammes offre un compromis honnête pour la plupart des projets. Faire soi-même l&#x27;imposition, c&#x27;est redécouvrir la matérialité du livre. On mesure alors l&#x27;écart entre ce qu&#x27;on croyait voir et ce qu&#x27;on lit réellement.</p><p>Une maquette ne se juge vraiment qu&#x27;une fois tenue entre les mains. Un papier trop épais résiste au pliage et fait bâiller le cahier. Faire soi-même l&#x27;imposition, c&#x27;est redécouvrir la matérialité du livre. Et c&#x27;est sans doute la meilleure raison de faire imprimer le web. C&#x27;est tout le paradoxe de l&#x27;imposition : préparer le désordre pour obtenir l&#x27;ordre une fois le cahier plié.</p><p>Ce qui compte n&#x27;est pas la perfection technique mais la circulation des idées. Faire soi-même l&#x27;imposition, c&#x27;est redécouvrir la matérialité du livre. C&#x27;est tout le paradoxe de l&#x27;imposition : préparer le désordre pour obtenir l&#x27;ordre une fois le cahier plié.</p>
+    </article>
+
+    <article id="article-09">
+      <p class="numero">09</p>
+      <h2>La couleur coûte cher</h2>
+      <p class="auteur">Mira Santos</p>
+      <p class="chapo">Travailler en une ou deux teintes et transformer la contrainte en signature graphique.</p>
+      <p>On la feuillette, on l&#x27;annote, on la prête, puis on la retrouve des années plus tard au fond d&#x27;un tiroir. Ce décalage, qu&#x27;on appelle la chasse, reste négligeable pour un petit cahier. Mais pour un recueil d&#x27;articles, la chaîne fonctionne étonnamment bien. On oublie souvent que le papier a une épaisseur, et que les feuilles du centre dépassent légèrement.</p><p>C&#x27;est là que le design devient véritablement robuste. Entre les deux, un 80 ou 90 grammes offre un compromis honnête pour la plupart des projets. Un sommaire peut même renvoyer automatiquement au bon folio, sans aucune saisie manuelle.</p><blockquote>Une maquette ne se juge qu&#x27;entre les mains.</blockquote><p>Il suffit de quelques règles CSS bien placées pour que le navigateur raisonne en pages plutôt qu&#x27;en défilement. Faire soi-même l&#x27;imposition, c&#x27;est redécouvrir la matérialité du livre. La difficulté ne tient pas tant au code qu&#x27;aux décisions éditoriales qu&#x27;il oblige à prendre. Mais pour un recueil d&#x27;articles, la chaîne fonctionne étonnamment bien.</p><p>Un papier trop épais résiste au pliage et fait bâiller le cahier. Les imprimeurs le savent depuis longtemps, mais l&#x27;outil numérique l&#x27;a rendu invisible. Mais pour un recueil d&#x27;articles, la chaîne fonctionne étonnamment bien.</p><h3>En pratique</h3><p>Entre les deux, un 80 ou 90 grammes offre un compromis honnête pour la plupart des projets. Il suffit de quelques règles CSS bien placées pour que le navigateur raisonne en pages plutôt qu&#x27;en défilement. Où commence un article, où s&#x27;arrête-t-il, et que faire de la dernière ligne isolée en haut d&#x27;une page ? Photocopié, agrafé, distribué de la main à la main, il échappe aux circuits classiques de l&#x27;édition.</p><p>C&#x27;est tout le paradoxe de l&#x27;imposition : préparer le désordre pour obtenir l&#x27;ordre une fois le cahier plié. Mais pour un recueil d&#x27;articles, la chaîne fonctionne étonnamment bien. Sur une feuille A4 pliée en deux, chaque face accueille deux pages qui ne se suivent presque jamais. Les compteurs CSS numérotent les pages, les chaînes nommées alimentent les titres courants. Un papier trop épais résiste au pliage et fait bâiller le cahier.</p><p>Ce qui compte n&#x27;est pas la perfection technique mais la circulation des idées. Il reste quelques limites, notamment dans la gestion fine des images et des notes. Il suffit de quelques règles CSS bien placées pour que le navigateur raisonne en pages plutôt qu&#x27;en défilement.</p>
+    </article>
+
+    <article id="article-10">
+      <p class="numero">10</p>
+      <h2>Du flux au feuillet</h2>
+      <p class="auteur">Jonas Peretti</p>
+      <p class="chapo">Quand un texte continu doit soudain se couper en pages, qui décide où tombe la césure ?</p>
+      <p>Les typographes appellent cela une veuve, et ils la chassent depuis des siècles. On la feuillette, on l&#x27;annote, on la prête, puis on la retrouve des années plus tard au fond d&#x27;un tiroir. Le format A5 impose une certaine économie : des lignes courtes, des titres francs, peu d&#x27;ornements.</p><p>Il reste quelques limites, notamment dans la gestion fine des images et des notes. Le format A5 impose une certaine économie : des lignes courtes, des titres francs, peu d&#x27;ornements. Et c&#x27;est sans doute la meilleure raison de faire imprimer le web. C&#x27;est là que le design devient véritablement robuste. Mais pour un recueil d&#x27;articles, la chaîne fonctionne étonnamment bien.</p><blockquote>Une maquette ne se juge qu&#x27;entre les mains.</blockquote><p>Cet aller-retour constant entre les deux supports est formateur. Les typographes appellent cela une veuve, et ils la chassent depuis des siècles. On la feuillette, on l&#x27;annote, on la prête, puis on la retrouve des années plus tard au fond d&#x27;un tiroir.</p><figure><div class="visuel" style="--c:#2f5bea"></div><figcaption>Fig. 10 — Visuel de démonstration.</figcaption></figure><p>La difficulté ne tient pas tant au code qu&#x27;aux décisions éditoriales qu&#x27;il oblige à prendre. L&#x27;écran ment sur les proportions ; le papier, jamais. Les typographes appellent cela une veuve, et ils la chassent depuis des siècles.</p><h3>Le détail qui compte</h3><p>Les imprimeurs le savent depuis longtemps, mais l&#x27;outil numérique l&#x27;a rendu invisible. On la feuillette, on l&#x27;annote, on la prête, puis on la retrouve des années plus tard au fond d&#x27;un tiroir. On oublie souvent que le papier a une épaisseur, et que les feuilles du centre dépassent légèrement.</p>
+    </article>
+
+    <article id="article-11">
+      <p class="numero">11</p>
+      <h2>Imprimer depuis le navigateur</h2>
+      <p class="auteur">Camille Huber</p>
+      <p class="chapo">Réglages, pièges et bonnes surprises de la boîte de dialogue la plus méconnue du web.</p>
+      <p>Une maquette ne se juge vraiment qu&#x27;une fois tenue entre les mains. Les marges intérieures doivent être un peu plus généreuses, sinon le texte disparaît dans le pli. Chaque règle doit résister à des contenus imprévus : un titre trop long, une citation interminable. Un papier trop fin laisse transparaître le verso et brouille les gris.</p><p>On mesure alors l&#x27;écart entre ce qu&#x27;on croyait voir et ce qu&#x27;on lit réellement. Pourtant, les outils du web permettent aujourd&#x27;hui une précision qu&#x27;on n&#x27;osait pas espérer. Les typographes appellent cela une veuve, et ils la chassent depuis des siècles. Entre ces deux logiques, la publication web-to-print cherche un terrain d&#x27;entente.</p><blockquote>Une maquette ne se juge qu&#x27;entre les mains.</blockquote><p>Chaque règle doit résister à des contenus imprévus : un titre trop long, une citation interminable. L&#x27;écran ment sur les proportions ; le papier, jamais. Pourtant, les outils du web permettent aujourd&#x27;hui une précision qu&#x27;on n&#x27;osait pas espérer. Une maquette ne se juge vraiment qu&#x27;une fois tenue entre les mains.</p><p>On mesure alors l&#x27;écart entre ce qu&#x27;on croyait voir et ce qu&#x27;on lit réellement. Le format A5 impose une certaine économie : des lignes courtes, des titres francs, peu d&#x27;ornements. L&#x27;écran ment sur les proportions ; le papier, jamais.</p><h3>En pratique</h3><p>Sur une feuille A4 pliée en deux, chaque face accueille deux pages qui ne se suivent presque jamais. C&#x27;est là que le design devient véritablement robuste. Une page imprimée ne se met pas à jour, et c&#x27;est précisément ce qui lui donne du poids. Le format A5 impose une certaine économie : des lignes courtes, des titres francs, peu d&#x27;ornements.</p>
+    </article>
+
+    <article id="article-12">
+      <p class="numero">12</p>
+      <h2>Faire école avec un zine</h2>
+      <p class="auteur">Adèle Monnier</p>
+      <p class="chapo">Retour d&#x27;expérience d&#x27;un atelier où chaque élève signait une double page.</p>
+      <p>Mais pour un recueil d&#x27;articles, la chaîne fonctionne étonnamment bien. Et c&#x27;est sans doute la meilleure raison de faire imprimer le web. Où commence un article, où s&#x27;arrête-t-il, et que faire de la dernière ligne isolée en haut d&#x27;une page ?</p><p>Entre ces deux logiques, la publication web-to-print cherche un terrain d&#x27;entente. Un papier trop fin laisse transparaître le verso et brouille les gris. L&#x27;écran ment sur les proportions ; le papier, jamais. Cet aller-retour constant entre les deux supports est formateur. Mais pour un recueil d&#x27;articles, la chaîne fonctionne étonnamment bien.</p><blockquote>Préparer le désordre pour obtenir l&#x27;ordre.</blockquote><p>Entre ces deux logiques, la publication web-to-print cherche un terrain d&#x27;entente. Les marges intérieures doivent être un peu plus généreuses, sinon le texte disparaît dans le pli. C&#x27;est tout le paradoxe de l&#x27;imposition : préparer le désordre pour obtenir l&#x27;ordre une fois le cahier plié. Ce décalage, qu&#x27;on appelle la chasse, reste négligeable pour un petit cahier. Le web, lui, préfère le flux continu, l&#x27;ajustement permanent et la promesse d&#x27;une version suivante.</p><p>Une maquette ne se juge vraiment qu&#x27;une fois tenue entre les mains. Un sommaire peut même renvoyer automatiquement au bon folio, sans aucune saisie manuelle. Cet aller-retour constant entre les deux supports est formateur.</p><h3>En pratique</h3><p>Un sommaire peut même renvoyer automatiquement au bon folio, sans aucune saisie manuelle. Un papier trop fin laisse transparaître le verso et brouille les gris. Et c&#x27;est sans doute la meilleure raison de faire imprimer le web.</p>
+    </article>
+
+    <article id="article-13">
+      <p class="numero">13</p>
+      <h2>Le folio, ce petit repère</h2>
+      <p class="auteur">Hugo Lambert</p>
+      <p class="chapo">Numéroter les pages paraît trivial jusqu&#x27;au moment où l&#x27;on doit les réordonner.</p>
+      <p>Ce décalage, qu&#x27;on appelle la chasse, reste négligeable pour un petit cahier. Un sommaire peut même renvoyer automatiquement au bon folio, sans aucune saisie manuelle. Une maquette ne se juge vraiment qu&#x27;une fois tenue entre les mains. On mesure alors l&#x27;écart entre ce qu&#x27;on croyait voir et ce qu&#x27;on lit réellement. Mais pour un recueil d&#x27;articles, la chaîne fonctionne étonnamment bien.</p><p>Les marges intérieures doivent être un peu plus généreuses, sinon le texte disparaît dans le pli. L&#x27;écran ment sur les proportions ; le papier, jamais. On oublie souvent que le papier a une épaisseur, et que les feuilles du centre dépassent légèrement. Cet aller-retour constant entre les deux supports est formateur. C&#x27;est tout le paradoxe de l&#x27;imposition : préparer le désordre pour obtenir l&#x27;ordre une fois le cahier plié.</p><blockquote>Le blanc fait partie du texte.</blockquote><p>Pourtant, les outils du web permettent aujourd&#x27;hui une précision qu&#x27;on n&#x27;osait pas espérer. Où commence un article, où s&#x27;arrête-t-il, et que faire de la dernière ligne isolée en haut d&#x27;une page ? Ce qui compte n&#x27;est pas la perfection technique mais la circulation des idées.</p><figure><div class="visuel" style="--c:#ff5a36"></div><figcaption>Fig. 13 — Visuel de démonstration.</figcaption></figure><p>Un papier trop fin laisse transparaître le verso et brouille les gris. Le même document HTML peut servir de site consultable et de maquette prête à imprimer. Les marges intérieures doivent être un peu plus généreuses, sinon le texte disparaît dans le pli. Les compteurs CSS numérotent les pages, les chaînes nommées alimentent les titres courants.</p><h3>En pratique</h3><p>Le choix du papier influence autant la lecture que celui du caractère. Où commence un article, où s&#x27;arrête-t-il, et que faire de la dernière ligne isolée en haut d&#x27;une page ? Le format A5 impose une certaine économie : des lignes courtes, des titres francs, peu d&#x27;ornements.</p>
+    </article>
+
+    <article id="article-14">
+      <p class="numero">14</p>
+      <h2>Ce que dit une agrafe</h2>
+      <p class="auteur">Nadia Ferreira</p>
+      <p class="chapo">Objet minuscule, geste décisif : l&#x27;agrafe transforme une pile de feuilles en livre.</p>
+      <p>On oublie souvent que le papier a une épaisseur, et que les feuilles du centre dépassent légèrement. Les typographes appellent cela une veuve, et ils la chassent depuis des siècles. Il reste quelques limites, notamment dans la gestion fine des images et des notes.</p><p>La difficulté ne tient pas tant au code qu&#x27;aux décisions éditoriales qu&#x27;il oblige à prendre. Ce qui compte n&#x27;est pas la perfection technique mais la circulation des idées. Le plus important est de tester tôt, d&#x27;imprimer souvent et de plier chaque épreuve.</p><blockquote>L&#x27;écran ment sur les proportions ; le papier, jamais.</blockquote><p>Faire soi-même l&#x27;imposition, c&#x27;est redécouvrir la matérialité du livre. Cette contrainte a ses vertus, car elle oblige à hiérarchiser l&#x27;information avec soin. Les compteurs CSS numérotent les pages, les chaînes nommées alimentent les titres courants. Une maquette ne se juge vraiment qu&#x27;une fois tenue entre les mains. Ce qui compte n&#x27;est pas la perfection technique mais la circulation des idées.</p><p>Pourtant, les outils du web permettent aujourd&#x27;hui une précision qu&#x27;on n&#x27;osait pas espérer. C&#x27;est tout le paradoxe de l&#x27;imposition : préparer le désordre pour obtenir l&#x27;ordre une fois le cahier plié. Entre les deux, un 80 ou 90 grammes offre un compromis honnête pour la plupart des projets. Un papier trop fin laisse transparaître le verso et brouille les gris.</p><h3>En pratique</h3><p>Le zine a toujours été le lieu de l&#x27;expérimentation à petits moyens. On la feuillette, on l&#x27;annote, on la prête, puis on la retrouve des années plus tard au fond d&#x27;un tiroir. Un papier trop épais résiste au pliage et fait bâiller le cahier. Cet aller-retour constant entre les deux supports est formateur. Il reste quelques limites, notamment dans la gestion fine des images et des notes.</p><p>On la feuillette, on l&#x27;annote, on la prête, puis on la retrouve des années plus tard au fond d&#x27;un tiroir. Photocopié, agrafé, distribué de la main à la main, il échappe aux circuits classiques de l&#x27;édition. Un papier trop épais résiste au pliage et fait bâiller le cahier. L&#x27;écran ment sur les proportions ; le papier, jamais.</p>
+    </article>
+
+    <article id="article-15">
+      <p class="numero">15</p>
+      <h2>Lire lentement</h2>
+      <p class="auteur">Oscar Weber</p>
+      <p class="chapo">Le papier impose un rythme que l&#x27;écran a désappris ; faut-il le regretter ?</p>
+      <p>Le même document HTML peut servir de site consultable et de maquette prête à imprimer. Où commence un article, où s&#x27;arrête-t-il, et que faire de la dernière ligne isolée en haut d&#x27;une page ? Faire soi-même l&#x27;imposition, c&#x27;est redécouvrir la matérialité du livre. La difficulté ne tient pas tant au code qu&#x27;aux décisions éditoriales qu&#x27;il oblige à prendre. Il suffit de quelques règles CSS bien placées pour que le navigateur raisonne en pages plutôt qu&#x27;en défilement.</p><p>Ce décalage, qu&#x27;on appelle la chasse, reste négligeable pour un petit cahier. Le web, lui, préfère le flux continu, l&#x27;ajustement permanent et la promesse d&#x27;une version suivante. Sur une feuille A4 pliée en deux, chaque face accueille deux pages qui ne se suivent presque jamais. Les typographes appellent cela une veuve, et ils la chassent depuis des siècles.</p><blockquote>Le blanc fait partie du texte.</blockquote><p>On oublie souvent que le papier a une épaisseur, et que les feuilles du centre dépassent légèrement. Ce qui compte n&#x27;est pas la perfection technique mais la circulation des idées. Le format A5 impose une certaine économie : des lignes courtes, des titres francs, peu d&#x27;ornements. On mesure alors l&#x27;écart entre ce qu&#x27;on croyait voir et ce qu&#x27;on lit réellement. Une maquette ne se juge vraiment qu&#x27;une fois tenue entre les mains.</p><p>Le plus important est de tester tôt, d&#x27;imprimer souvent et de plier chaque épreuve. Un papier trop fin laisse transparaître le verso et brouille les gris. Il suffit de quelques règles CSS bien placées pour que le navigateur raisonne en pages plutôt qu&#x27;en défilement. Ce décalage, qu&#x27;on appelle la chasse, reste négligeable pour un petit cahier. Entre ces deux logiques, la publication web-to-print cherche un terrain d&#x27;entente.</p><h3>Une méthode</h3><p>Le même document HTML peut servir de site consultable et de maquette prête à imprimer. Ce décalage, qu&#x27;on appelle la chasse, reste négligeable pour un petit cahier. On la feuillette, on l&#x27;annote, on la prête, puis on la retrouve des années plus tard au fond d&#x27;un tiroir. Il suffit de quelques règles CSS bien placées pour que le navigateur raisonne en pages plutôt qu&#x27;en défilement.</p><p>Il suffit de quelques règles CSS bien placées pour que le navigateur raisonne en pages plutôt qu&#x27;en défilement. C&#x27;est là que le design devient véritablement robuste. Faire soi-même l&#x27;imposition, c&#x27;est redécouvrir la matérialité du livre. Le même document HTML peut servir de site consultable et de maquette prête à imprimer.</p>
+    </article>
+
+    <article id="article-16">
+      <p class="numero">16</p>
+      <h2>Après l&#x27;impression</h2>
+      <p class="auteur">Zoé Marchand</p>
+      <p class="chapo">Distribuer, échanger, déposer : la vie sociale d&#x27;une publication imprimée.</p>
+      <p>Il reste quelques limites, notamment dans la gestion fine des images et des notes. Une page imprimée ne se met pas à jour, et c&#x27;est précisément ce qui lui donne du poids. Un papier trop épais résiste au pliage et fait bâiller le cahier.</p><p>Pourtant, les outils du web permettent aujourd&#x27;hui une précision qu&#x27;on n&#x27;osait pas espérer. Ce décalage, qu&#x27;on appelle la chasse, reste négligeable pour un petit cahier. Et c&#x27;est sans doute la meilleure raison de faire imprimer le web. Les typographes appellent cela une veuve, et ils la chassent depuis des siècles. Le web, lui, préfère le flux continu, l&#x27;ajustement permanent et la promesse d&#x27;une version suivante.</p><blockquote>Imprimer, c&#x27;est décider.</blockquote><p>Les marges intérieures doivent être un peu plus généreuses, sinon le texte disparaît dans le pli. Où commence un article, où s&#x27;arrête-t-il, et que faire de la dernière ligne isolée en haut d&#x27;une page ? Cette contrainte a ses vertus, car elle oblige à hiérarchiser l&#x27;information avec soin. On oublie souvent que le papier a une épaisseur, et que les feuilles du centre dépassent légèrement. Entre ces deux logiques, la publication web-to-print cherche un terrain d&#x27;entente.</p><figure><div class="visuel" style="--c:#f2b705"></div><figcaption>Fig. 16 — Visuel de démonstration.</figcaption></figure><p>C&#x27;est tout le paradoxe de l&#x27;imposition : préparer le désordre pour obtenir l&#x27;ordre une fois le cahier plié. Le choix du papier influence autant la lecture que celui du caractère. L&#x27;écran ment sur les proportions ; le papier, jamais.</p><h3>Une méthode</h3><p>Un sommaire peut même renvoyer automatiquement au bon folio, sans aucune saisie manuelle. Une maquette ne se juge vraiment qu&#x27;une fois tenue entre les mains. Sur une feuille A4 pliée en deux, chaque face accueille deux pages qui ne se suivent presque jamais. Ce décalage, qu&#x27;on appelle la chasse, reste négligeable pour un petit cahier.</p><p>On la feuillette, on l&#x27;annote, on la prête, puis on la retrouve des années plus tard au fond d&#x27;un tiroir. On oublie souvent que le papier a une épaisseur, et que les feuilles du centre dépassent légèrement. Le web, lui, préfère le flux continu, l&#x27;ajustement permanent et la promesse d&#x27;une version suivante. Une page imprimée ne se met pas à jour, et c&#x27;est précisément ce qui lui donne du poids.</p>
+    </article>
+      </div>
+
+      <section class="dos">
+        <p class="dos-titre">Pli</p>
+        <p>Imprimé depuis un navigateur, imposé en JavaScript, plié à la main.</p>
+        <p class="dos-colophon">Composé en Space Grotesk et Literata · Mise en pages Paged.js</p>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Zone où Paged.js dessine les pages, puis où zine.js pose les planches -->
+  <div id="rendu"></div>
+
+  <script src="js/paged.js"></script>
+  <script src="js/zine.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+# Contexte du projet (pour Claude Code)
+
+Langue de travail : **français** (code commenté en français, messages de commit en français).
+Ne pas ajouter de ligne Co-Authored-By aux commits.
+
+## Objectif
+
+Publication web-to-print « climate zine » pour un cours de web-design (Eracom). Seize élèves ont chacun **leur propre site Framer** (ex. `cz-amphibiens.framer.website`). Un bouton « Imprimer la publication » présent sur chaque site produit, depuis le navigateur, un PDF du zine complet :
+- format fini **A5 vertical** ;
+- **imposition en cahier piqué à cheval** : feuilles A4 paysage pliées en deux et emboîtées ;
+- impression recto-verso bord court, puis pliage et agrafage.
+
+## Architecture retenue (et pourquoi)
+
+- **Pas d'assemblage direct dans le navigateur** : un script sur un site Framer ne peut pas lire les autres sites (domaines différents, Framer n'envoie pas `Access-Control-Allow-Origin`). Vérifié le 3.12.2026 : `fetch` depuis `climate-zine.framer.website` vers `cz-*.framer.website` → `TypeError: Failed to fetch` ; la même origine fonctionne.
+- **GitHub Actions** (`.github/workflows/zine.yml`) exécute `scripts/miroir.mjs` : copie le HTML de chaque URL de `pages.json` dans `site/copies/NN.html` + `site/copies/index.json`, puis publie `site/` sur **GitHub Pages** (compte `coursweb`, URL prévue `https://coursweb.github.io/climate-zine/`). Déclencheurs : push, bouton manuel, toutes les heures.
+- **Page d'impression** (`site/index.html` + `site/js/zine.js`) :
+  1. lit `copies/index.json`, charge chaque copie, extrait le premier élément trouvé parmi `selecteurs` (par défaut `[data-framer-name="zine"]`, puis `main`, `#main`) ; rend absolues les URL (`src`, `srcset`, `href`) par rapport au **site d'origine** ; supprime `style`/`class`/scripts et aplatit les `<div>` Framer ; numérote les articles ; construit le sommaire depuis le premier `h1`/`h2` ;
+  2. pagine en A5 avec **Paged.js 0.4.3** (`site/js/paged.js`, build UMD qui expose `window.Paged` ; le `.min.js` expose `PagedModule`, ne pas l'utiliser). Les styles A5 sont dans `<style id="zine-css" media="not all">` et passés à `Previewer.preview(html, [{ 'zine.css': texte }], conteneur)` — ainsi ça marche aussi en `file://` ;
+  3. impose : fige les folios (`counter-reset: page N` inline), complète à un multiple de 4 avec des pages blanches **avant la dernière page** (4e de couverture), range les pages sur des `.feuille` A4 : feuille k recto `N−2k | 2k+1`, verso `2k+2 | N−2k−1` ;
+  4. injecte `@page { size: 297mm 210mm; margin: 0 }` après les styles de Paged.js et appelle `window.print()`.
+  Modes via l'URL : `#apercu`, `#planches`, `#imprimer`. Option `CONFIG.chasseParFeuille` (compensation de la chasse, mm).
+- **`site/bouton.js`** : inclus dans chaque site Framer par `<script src=".../bouton.js" defer>` (Custom Code, fin de body). Ajoute un bouton flottant qui ouvre la page d'impression en `#planches`.
+- Si aucune copie n'existe, la page affiche 16 articles de démonstration (générés à l'origine par un script Python, désormais en dur dans `index.html`).
+
+## Pièges Paged.js déjà rencontrés
+
+- Bloc pleine page de 210 mm → déborde d'un pixel → page supplémentaire. Utiliser 209 mm et porter le fond par `.pagedjs_<nom>_page .pagedjs_sheet`.
+- `@page dos { margin: 0 }` est écrasé par `@page :left/:right` → déclarer aussi `@page dos:left` et `@page dos:right`, **règles séparées** (les listes avec virgule ne sont pas supportées).
+- `display: flex` + hauteur fixe sur un bloc → mal fragmenté par Paged.js.
+- En mode planches, le padding écran de `.planches` doit être annulé en `@media print`, sinon une page A4 de trop.
+
+## Tests déjà faits (Playwright + Chrome headless)
+
+- 16 articles démo → 34 pages A5 → 36 → 9 feuilles, 18 faces A4 paysage, ordre et folios corrects.
+- 3 faux « sites Framer » sur 3 origines différentes → miroir → page d'impression : ordre respecté, menu exclu, images servies depuis les sites d'origine, site indisponible affiché « Page non chargée ».
+
+## Pistes / à faire
+
+- Tester avec les vrais sites Framer une fois remplis (structure réelle des pages, images, variantes responsives dupliquées éventuelles).
+- Personnaliser couverture, sommaire et 4e de couverture (actuellement « Pli », démo).
+- Éventuellement : traits de coupe/pli, compensation de la chasse, mode « aperçu » plus fidèle.
