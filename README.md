@@ -25,6 +25,7 @@ Le navigateur interdit à une page de lire le contenu d'un autre domaine, et Fra
    <script src="https://cours-web.ch/climate-zine/bouton.js" defer></script>
    ```
 5. Dans chaque site Framer, nommer **zine** (panneau Layers) le cadre qui contient l'article. Seul ce cadre est imprimé : menus, pieds de page, etc. sont ignorés. À défaut, tout le contenu de la page est pris.
+6. Pour une image sur toute une **double page**, placer dans le cadre **zine** un cadre nommé **zine-double** qui contient l'image (image ou cadre avec un remplissage image). Elle occupe deux pages A5 en vis-à-vis (gauche puis droite), sans marge ; l'image est rognée au format 296 × 210 mm. Prévoir une image d'au moins 3500 px de large. Seule la première image du cadre est utilisée.
 
 ## Au quotidien
 

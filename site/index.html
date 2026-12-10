@@ -82,6 +82,9 @@
 @page dos { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
 @page dos:left { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
 @page dos:right { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+@page double { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+@page double:left { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+@page double:right { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
 @page sommaire { @top-left { content: none; } @top-right { content: none; } }
 @page sommaire:left { @top-left { content: none; } @top-right { content: none; } }
 @page sommaire:right { @top-left { content: none; } @top-right { content: none; } }
@@ -198,6 +201,30 @@ figcaption { font: 400 7pt var(--texte); color: var(--gris); margin-top: 1.5mm; 
 .dos p + p { text-indent: 0; }
 .dos-titre { font: 700 40pt/1 var(--titre); color: var(--accent); margin-bottom: 4mm; }
 .dos-colophon { margin-top: 4mm; font-size: 7pt; opacity: .7; }
+
+/* ---------- Doubles pages (Frame Framer « zine-double ») ----------
+   L'image est coupée en deux pages A5 pleines, sans marge :
+   la moitié gauche sur une page paire (gauche), la moitié droite sur la page suivante. */
+.double-page {
+  page: double;
+  position: relative;
+  height: 209mm;            /* pas 210 mm : sinon une page de plus (voir couverture) */
+  overflow: hidden;
+  break-inside: avoid;
+}
+.double-gauche { break-before: left; }    /* Paged.js ajoute une page blanche si besoin */
+.double-droite { break-before: right; }
+article .double-page img {
+  position: absolute;
+  top: 0;
+  width: 296mm;             /* deux pages A5 côte à côte */
+  height: 210mm;
+  max-width: none;
+  margin: 0;
+  object-fit: cover;        /* remplit la double page, quitte à rogner l'image */
+}
+.double-gauche img { left: 0; }
+.double-droite img { left: -148mm; }
 
 /* Le fond des pages pleines couvre aussi le millimètre restant */
 .pagedjs_couverture_page .pagedjs_sheet { background: #ff5a36; }

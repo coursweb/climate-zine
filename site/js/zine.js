@@ -96,6 +96,44 @@
     });
   }
 
+  /* Doubles pages : une Frame nommée « zine-double » (dans la Frame « zine »)
+     devient une image étalée sur deux pages A5 en vis-à-vis.
+     Étape 1 (avant nettoyer, qui aplatit les <div> Framer) : on remplace la Frame
+     par un simple <figure data-double> contenant sa première image. */
+  function marquerDoubles(racine) {
+    racine.querySelectorAll('[data-framer-name="zine-double"]').forEach((frame) => {
+      const img = frame.querySelector('img');
+      if (!img) { frame.remove(); return; }
+      const figure = document.createElement('figure');
+      figure.dataset.double = '';
+      const copie = document.createElement('img');
+      copie.setAttribute('src', img.getAttribute('src'));
+      copie.setAttribute('alt', img.getAttribute('alt') || '');
+      figure.append(copie);
+      frame.replaceWith(figure);
+    });
+  }
+
+  /* Étape 2 (après nettoyer) : deux pages, gauche puis droite, montrant chacune
+     une moitié de l'image (styles .double-* dans index.html). Une fois le cahier
+     plié, les deux moitiés se retrouvent côte à côte, quelle que soit la feuille. */
+  function construireDoubles(racine) {
+    racine.querySelectorAll('figure[data-double]').forEach((figure) => {
+      const img = figure.querySelector('img');
+      const bloc = document.createElement('div');
+      bloc.className = 'double';
+      for (const cote of ['gauche', 'droite']) {
+        const page = document.createElement('div');
+        page.className = `double-page double-${cote}`;
+        const moitie = img.cloneNode();
+        if (cote === 'droite') moitie.alt = '';   // même image : ne la décrire qu'une fois
+        page.append(moitie);
+        bloc.append(page);
+      }
+      figure.replaceWith(bloc);
+    });
+  }
+
   function nettoyer(racine) {
     racine.querySelectorAll('script, style, noscript, link, svg[aria-hidden], template')
       .forEach((el) => el.remove());
@@ -129,7 +167,9 @@
       retirerSvgVides(contenu);   // avant absolutiser : les href="#…" sont encore relatifs
       absolutiser(contenu, origine);
       plusGrandesImages(contenu);
+      marquerDoubles(contenu);
       if (nettoie) nettoyer(contenu);
+      construireDoubles(contenu);
       article.innerHTML =
         `<p class="numero">${String(i + 1).padStart(2, '0')}</p>` + contenu.innerHTML;
     } catch (err) {

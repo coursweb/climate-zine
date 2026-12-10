@@ -63,6 +63,10 @@ figure { margin: 2rem 0; }
     radial-gradient(circle at 30% 40%, var(--c) 0 5rem, transparent 5.05rem),
     repeating-linear-gradient(45deg, var(--encre) 0 1px, transparent 1px 8px);
 }
+/* Double page (Frame « zine-double ») : à l'écran, l'image entière, une seule fois */
+.site .double { margin: 2rem -1.25rem; }
+.site .double-droite { display: none; }
+.site .double-page img { display: block; width: 100%; height: auto; }
 figcaption { font: .8rem var(--texte); opacity: .6; margin-top: .4rem; }
 
 .dos { background: var(--encre); color: #fff; padding: 2rem; margin: 4rem -1.25rem 0; font-family: var(--texte); }
