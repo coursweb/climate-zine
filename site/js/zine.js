@@ -156,6 +156,12 @@
     if (etat.pagine) return;
     await chargerPages();
     message('Mise en pages A5…');
+    // Charger les fontes AVANT la pagination : sinon Paged.js mesure le texte
+    // avec la police de secours et les coupures de pages sont fausses.
+    // (En cas d'échec, par ex. en file://, on continue avec les polices de repli.)
+    await Promise.all([
+      '400 1em Figtree', 'italic 400 1em Figtree', '700 1em Figtree', '700 1em "MFB Oldstyle"',
+    ].map(f => document.fonts.load(f).catch(() => {})));
     // La zone de rendu doit être visible pendant le calcul.
     document.body.classList.add('mode-pages');
     const contenu = $('#publication').innerHTML;

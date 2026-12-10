@@ -6,12 +6,12 @@
   --encre: #141414;
   --accent: #ff5a36;
   --fond: #f4f1ea;
-  --sans: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --serif: "Literata", Georgia, serif;
+  --texte: "Figtree", "Helvetica Neue", Arial, sans-serif;  /* texte courant et interface */
+  --titre: "MFB Oldstyle", Georgia, serif;                  /* titres (graisse 700) */
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--fond); color: var(--encre); font-family: var(--serif); }
+body { margin: 0; background: var(--fond); color: var(--encre); font-family: var(--texte); }
 
 /* ---------- Barre d'outils ---------- */
 .barre {
@@ -19,11 +19,11 @@ body { margin: 0; background: var(--fond); color: var(--encre); font-family: var
   display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
   padding: .6rem 1rem;
   background: var(--encre); color: #fff;
-  font-family: var(--sans);
+  font-family: var(--texte);
 }
 .barre-titre { font-weight: 700; font-size: 1.2rem; margin-right: auto; color: var(--accent); }
 .barre button {
-  font: 500 .85rem var(--sans);
+  font: 500 .85rem var(--texte);
   padding: .45rem .8rem;
   border: 1px solid #555; border-radius: 3px;
   background: transparent; color: #fff; cursor: pointer;
@@ -39,23 +39,23 @@ body { margin: 0; background: var(--fond); color: var(--encre); font-family: var
 .site { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem 6rem; font-size: 1.1rem; line-height: 1.6; }
 
 .couverture { background: var(--accent); color: #fff; padding: 2rem; margin: 0 -1.25rem 3rem; }
-.couverture h1 { font: 700 clamp(5rem, 20vw, 10rem)/.85 var(--sans); letter-spacing: -.04em; margin: 1rem 0; }
-.cv-numero { font: 500 .8rem var(--sans); letter-spacing: .1em; text-transform: uppercase; margin: 0; }
-.cv-sous-titre { font: 500 1.3rem/1.25 var(--sans); max-width: 26rem; margin: 0; }
+.couverture h1 { font: 700 clamp(5rem, 20vw, 10rem)/.85 var(--titre); letter-spacing: -.04em; margin: 1rem 0; }
+.cv-numero { font: 500 .8rem var(--texte); letter-spacing: .1em; text-transform: uppercase; margin: 0; }
+.cv-sous-titre { font: 500 1.3rem/1.25 var(--texte); max-width: 26rem; margin: 0; }
 .cv-motif { height: 4rem; margin-top: 2rem; background: repeating-linear-gradient(90deg, #fff 0 6px, transparent 6px 24px); }
 
-.sommaire h2 { font: 700 1.6rem var(--sans); }
-.sommaire ol { padding-left: 1.5rem; font-family: var(--sans); }
+.sommaire h2 { font: 700 1.6rem var(--titre); }
+.sommaire ol { padding-left: 1.5rem; font-family: var(--texte); }
 .sommaire a { color: inherit; }
-.ours { font: .85rem var(--sans); opacity: .6; }
+.ours { font: .85rem var(--texte); opacity: .6; }
 
 article { border-top: 3px solid var(--encre); margin-top: 4rem; padding-top: 1.5rem; }
-.numero { font: 700 2.5rem/1 var(--sans); color: var(--accent); margin: 0; }
-article h2 { font: 700 2.2rem/1.05 var(--sans); letter-spacing: -.02em; margin: .5rem 0; }
-.auteur { font: 500 .8rem var(--sans); text-transform: uppercase; letter-spacing: .08em; }
+.numero { font: 700 2.5rem/1 var(--titre); color: var(--accent); margin: 0; }
+article h2 { font: 700 2.2rem/1.05 var(--titre); letter-spacing: -.02em; margin: .5rem 0; }
+.auteur { font: 500 .8rem var(--texte); text-transform: uppercase; letter-spacing: .08em; }
 .chapo { font-style: italic; font-size: 1.3rem; line-height: 1.4; }
-article h3 { font: 700 1rem var(--sans); text-transform: uppercase; letter-spacing: .06em; margin-top: 2rem; }
-blockquote { font: 700 1.6rem/1.15 var(--sans); color: var(--accent); margin: 2rem 0; }
+article h3 { font: 700 1rem var(--texte); text-transform: uppercase; letter-spacing: .06em; margin-top: 2rem; }
+blockquote { font: 700 1.6rem/1.15 var(--titre); color: var(--accent); margin: 2rem 0; }
 figure { margin: 2rem 0; }
 .visuel {
   height: 14rem;
@@ -63,10 +63,10 @@ figure { margin: 2rem 0; }
     radial-gradient(circle at 30% 40%, var(--c) 0 5rem, transparent 5.05rem),
     repeating-linear-gradient(45deg, var(--encre) 0 1px, transparent 1px 8px);
 }
-figcaption { font: .8rem var(--sans); opacity: .6; margin-top: .4rem; }
+figcaption { font: .8rem var(--texte); opacity: .6; margin-top: .4rem; }
 
-.dos { background: var(--encre); color: #fff; padding: 2rem; margin: 4rem -1.25rem 0; font-family: var(--sans); }
-.dos-titre { font: 700 3rem/1 var(--sans); color: var(--accent); margin: 0 0 1rem; }
+.dos { background: var(--encre); color: #fff; padding: 2rem; margin: 4rem -1.25rem 0; font-family: var(--texte); }
+.dos-titre { font: 700 3rem/1 var(--titre); color: var(--accent); margin: 0 0 1rem; }
 
 /* =========================================================
    MODES « PAGES » (aperçu A5 et planches)
@@ -105,7 +105,7 @@ body.mode-apercu .pagedjs_first_page { margin-left: var(--pagedjs-width); }
 }
 .etiquette {
   position: absolute; bottom: calc(100% + .4rem); left: 0;
-  font: 500 .8rem var(--sans); color: #fff;
+  font: 500 .8rem var(--texte); color: #fff;
 }
 .page-blanche { background: #fff; }
 

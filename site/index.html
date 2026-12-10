@@ -5,11 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pli — un zine web-to-print</title>
 
-  <!-- Polices (repli sur les polices système si le CDN est inaccessible) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/500.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/700.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/literata@5/400.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/literata@5/400-italic.css">
+  <!-- Fontes (fichiers dans fonts/, déclarées dans css/fontes.css) -->
+  <link rel="stylesheet" href="css/fontes.css">
 
   <!-- Styles du SITE (lecture à l'écran) -->
   <link rel="stylesheet" href="css/site.css">
@@ -31,8 +28,8 @@
   --encre: #141414;
   --accent: #ff5a36;
   --gris: #6b6b6b;
-  --sans: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --serif: "Literata", Georgia, "Times New Roman", serif;
+  --texte: "Figtree", "Helvetica Neue", Arial, sans-serif;     /* texte courant, folios, légendes */
+  --titre: "MFB Oldstyle", Georgia, "Times New Roman", serif;  /* titres (graisse 700) */
 }
 
 /* ---------- Pages ---------- */
@@ -47,12 +44,12 @@
   margin-right: 16mm;
   @bottom-left {
     content: counter(page);
-    font: 500 8pt var(--sans);
+    font: 500 8pt var(--texte);
     color: var(--encre);
   }
   @top-left {
     content: "Pli — N° 01";
-    font: 500 7pt var(--sans);
+    font: 500 7pt var(--texte);
     letter-spacing: .08em;
     text-transform: uppercase;
     color: var(--gris);
@@ -64,12 +61,12 @@
   margin-right: 13mm;
   @bottom-right {
     content: counter(page);
-    font: 500 8pt var(--sans);
+    font: 500 8pt var(--texte);
     color: var(--encre);
   }
   @top-right {
     content: string(titre);
-    font: 500 7pt var(--sans);
+    font: 500 7pt var(--texte);
     letter-spacing: .08em;
     text-transform: uppercase;
     color: var(--gris);
@@ -92,7 +89,7 @@
 
 /* ---------- Texte courant ---------- */
 #publication, .pagedjs_page {
-  font-family: var(--serif);
+  font-family: var(--texte);
   font-size: 9.5pt;
   line-height: 1.45;
   color: var(--encre);
@@ -116,12 +113,12 @@ p + p { text-indent: 1.2em; }
   overflow: hidden;
 }
 .couverture h1 {
-  font: 700 96pt/0.85 var(--sans);
+  font: 700 96pt/0.85 var(--titre);
   letter-spacing: -.04em;
   margin: 8mm 0 0;
 }
-.cv-numero { font: 500 8pt var(--sans); letter-spacing: .1em; text-transform: uppercase; }
-.cv-sous-titre { font: 500 13pt/1.2 var(--sans); max-width: 85mm; margin-top: 6mm; }
+.cv-numero { font: 500 8pt var(--texte); letter-spacing: .1em; text-transform: uppercase; }
+.cv-sous-titre { font: 500 13pt/1.2 var(--texte); max-width: 85mm; margin-top: 6mm; }
 .cv-motif {
   margin-top: auto;
   height: 70mm;
@@ -132,11 +129,11 @@ p + p { text-indent: 1.2em; }
 
 /* ---------- Sommaire ---------- */
 .sommaire { page: sommaire; }
-.sommaire h2 { font: 700 20pt/1 var(--sans); margin: 0 0 6mm; }
+.sommaire h2 { font: 700 20pt/1 var(--titre); margin: 0 0 6mm; }
 .sommaire ol { list-style: none; padding: 0; margin: 0; counter-reset: s; }
 .sommaire li {
   counter-increment: s;
-  font: 500 8.5pt/1.3 var(--sans);
+  font: 500 8.5pt/1.3 var(--texte);
   padding: 1.6mm 0;
   border-bottom: .25pt solid #bbb;
 }
@@ -145,25 +142,25 @@ p + p { text-indent: 1.2em; }
 .sommaire a .t { flex: 1; }
 /* Numéro de page calculé automatiquement par Paged.js */
 .sommaire a::after { content: target-counter(attr(href url), page); }
-.ours { font: 400 7pt/1.4 var(--sans); color: var(--gris); margin-top: 6mm; }
+.ours { font: 400 7pt/1.4 var(--texte); color: var(--gris); margin-top: 6mm; }
 
 /* ---------- Articles ---------- */
 article { break-before: page; }
 article h1, article h2:first-of-type {
   string-set: titre content(text);   /* alimente le titre courant */
-  font: 700 19pt/1.02 var(--sans);
+  font: 700 19pt/1.02 var(--titre);
   letter-spacing: -.02em;
   margin: 0 0 3mm;
 }
-article h2:not(:first-of-type) { font: 700 13pt/1.1 var(--sans); margin: 5mm 0 2mm; break-after: avoid; }
+article h2:not(:first-of-type) { font: 700 13pt/1.1 var(--titre); margin: 5mm 0 2mm; break-after: avoid; }
 article img { max-width: 100%; height: auto; display: block; margin: 4mm 0; break-inside: avoid; }
-.numero { font: 700 30pt/1 var(--sans); color: var(--accent); margin-bottom: 4mm; }
-.auteur { font: 500 7.5pt var(--sans); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4mm; }
+.numero { font: 700 30pt/1 var(--titre); color: var(--accent); margin-bottom: 4mm; }
+.auteur { font: 500 7.5pt var(--texte); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4mm; }
 .chapo { font-style: italic; font-size: 11pt; line-height: 1.35; margin-bottom: 5mm; text-indent: 0 !important; }
 .chapo + p { text-indent: 0; }
 
 article h3 {
-  font: 700 9.5pt var(--sans);
+  font: 700 9.5pt var(--texte);
   text-transform: uppercase;
   letter-spacing: .06em;
   margin: 5mm 0 1.5mm;
@@ -172,7 +169,7 @@ article h3 {
 article h3 + p { text-indent: 0; }
 
 blockquote {
-  font: 700 13pt/1.15 var(--sans);
+  font: 700 13pt/1.15 var(--titre);
   color: var(--accent);
   margin: 4mm 0;
   padding: 0;
@@ -187,7 +184,7 @@ figure { margin: 4mm 0; break-inside: avoid; }
     radial-gradient(circle at 30% 40%, var(--c) 0 14mm, transparent 14.2mm),
     repeating-linear-gradient(45deg, var(--encre) 0 .4mm, transparent .4mm 2.2mm);
 }
-figcaption { font: 400 7pt var(--sans); color: var(--gris); margin-top: 1.5mm; }
+figcaption { font: 400 7pt var(--texte); color: var(--gris); margin-top: 1.5mm; }
 
 /* ---------- 4e de couverture ---------- */
 .dos {
@@ -196,10 +193,10 @@ figcaption { font: 400 7pt var(--sans); color: var(--gris); margin-top: 1.5mm; }
      Le fond noir est porté par la page (voir plus bas), le texte est poussé vers le bas. */
   padding: 150mm 12mm 0;
   color: #fff;
-  font: 500 9pt/1.4 var(--sans);
+  font: 500 9pt/1.4 var(--texte);
 }
 .dos p + p { text-indent: 0; }
-.dos-titre { font: 700 40pt/1 var(--sans); color: var(--accent); margin-bottom: 4mm; }
+.dos-titre { font: 700 40pt/1 var(--titre); color: var(--accent); margin-bottom: 4mm; }
 .dos-colophon { margin-top: 4mm; font-size: 7pt; opacity: .7; }
 
 /* Le fond des pages pleines couvre aussi le millimètre restant */
@@ -375,7 +372,7 @@ figcaption { font: 400 7pt var(--sans); color: var(--gris); margin-top: 1.5mm; }
       <section class="dos">
         <p class="dos-titre">Pli</p>
         <p>Imprimé depuis un navigateur, imposé en JavaScript, plié à la main.</p>
-        <p class="dos-colophon">Composé en Space Grotesk et Literata · Mise en pages Paged.js</p>
+        <p class="dos-colophon">Composé en Figtree et MFB Oldstyle · Mise en pages Paged.js</p>
       </section>
 
     </div>

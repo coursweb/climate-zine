@@ -1,0 +1,39 @@
+/* =========================================================
+   FONTES — servies depuis site/fonts/
+   Figtree : texte courant et petits éléments (folios, légendes…)
+   MFB Oldstyle Bold : titres
+   (Feuille commune au site et à la publication A5 : Paged.js rend
+   les pages dans ce même document, les @font-face s'y appliquent.)
+   ========================================================= */
+
+@font-face {
+  font-family: "Figtree";
+  src: url("../fonts/figtree/Figtree-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+/* Italique et gras : évitent l'italique et le gras « synthétiques » du navigateur
+   (chapô en italique, <strong>, intertitres h3) */
+@font-face {
+  font-family: "Figtree";
+  src: url("../fonts/figtree/Figtree-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: block;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("../fonts/figtree/Figtree-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "MFB Oldstyle";
+  src: url("../fonts/mfb-oldstyle/MFBOldstyle-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
