@@ -59,6 +59,43 @@
     });
   }
 
+  // Images : pour l'impression, on veut la plus grande version proposée.
+  // Framer fournit un srcset (ex. 710w, 765w…) avec sizes="max(100vw / 2, 1px)" :
+  // le navigateur choisirait une petite image (≈ 500 px), trop faible pour le papier.
+  function plusGrandesImages(racine) {
+    racine.querySelectorAll('img[srcset]').forEach((img) => {
+      let meilleure = null, max = -1;
+      img.getAttribute('srcset').split(',').forEach((part) => {
+        const [url, taille = '1x'] = part.trim().split(/\s+/);
+        const valeur = parseFloat(taille) * (taille.endsWith('x') ? 10000 : 1);
+        if (url && valeur > max) { max = valeur; meilleure = url; }
+      });
+      if (meilleure) img.setAttribute('src', meilleure);
+      img.removeAttribute('srcset');
+      img.removeAttribute('sizes');
+    });
+    // <picture> : les <source> imposeraient à nouveau leur srcset.
+    racine.querySelectorAll('picture source').forEach((s) => s.remove());
+  }
+
+  // SVG vides : Framer dessine les formes vectorielles (filets, icônes) comme
+  // <svg><use href="#svg-…"></svg>, le dessin étant rangé AILLEURS dans la page.
+  // Hors de la Frame extraite, la référence ne mène à rien : il ne reste qu'un
+  // blanc de 300 × 150 px. On supprime ces SVG.
+  function retirerSvgVides(racine) {
+    racine.querySelectorAll('svg').forEach((svg) => {
+      const uses = [...svg.querySelectorAll('use')];
+      if (!uses.length) return;
+      const resolu = uses.some((u) => {
+        const ref = u.getAttribute('href') || u.getAttribute('xlink:href') || '';
+        const id = ref.split('#')[1];
+        return id && racine.querySelector(`[id="${CSS.escape(id)}"]`);
+      });
+      const autreDessin = svg.querySelector('path, rect, circle, ellipse, line, polyline, polygon, text, image');
+      if (!resolu && !autreDessin) svg.remove();
+    });
+  }
+
   function nettoyer(racine) {
     racine.querySelectorAll('script, style, noscript, link, svg[aria-hidden], template')
       .forEach((el) => el.remove());
@@ -89,7 +126,9 @@
       let contenu = null;
       for (const sel of selecteurs) { contenu = doc.querySelector(sel); if (contenu) break; }
       if (!contenu) throw new Error('aucun élément trouvé pour ' + selecteurs.join(', '));
+      retirerSvgVides(contenu);   // avant absolutiser : les href="#…" sont encore relatifs
       absolutiser(contenu, origine);
+      plusGrandesImages(contenu);
       if (nettoie) nettoyer(contenu);
       article.innerHTML =
         `<p class="numero">${String(i + 1).padStart(2, '0')}</p>` + contenu.innerHTML;
