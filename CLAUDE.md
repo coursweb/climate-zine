@@ -21,7 +21,7 @@ Publication web-to-print « climate zine » pour un cours de web-design (Eracom)
   4. injecte `@page { size: 297mm 210mm; margin: 0 }` après les styles de Paged.js et appelle `window.print()`.
   Modes via l'URL : `#apercu`, `#planches`, `#imprimer`. Option `CONFIG.chasseParFeuille` (compensation de la chasse, mm).
 - **`site/bouton.js`** : inclus dans chaque site Framer par `<script src=".../bouton.js" defer>` (Custom Code, fin de body). Ajoute un bouton flottant qui ouvre la page d'impression en `#planches`.
-- Si aucune copie n'existe, la page affiche 16 articles de démonstration (générés à l'origine par un script Python, désormais en dur dans `index.html`).
+- Les articles de démonstration ont été supprimés (10.12.2026) : la page ne montre que les vrais contenus, chargés dès l'ouverture (aussi en mode « Site »). Sans copies, un message « Aucun article » s'affiche.
 
 ## Pièges Paged.js déjà rencontrés
 

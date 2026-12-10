@@ -54,7 +54,7 @@ cd site && python3 -m http.server 8000
 # ouvrir http://localhost:8000/
 ```
 
-Sans `site/copies/`, la page affiche les 16 articles de démonstration.
+Sans `site/copies/`, la page affiche « Aucun article » : lancer d'abord `node scripts/miroir.mjs`.
 
 ## Pièges connus (Paged.js)
 

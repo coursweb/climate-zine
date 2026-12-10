@@ -147,7 +147,7 @@
   // Source des pages :
   //  1. window.ZINE_PAGES = { pages: [...] } si défini (pages du même domaine) ;
   //  2. sinon copies/index.json, produit par scripts/miroir.mjs (GitHub Actions) ;
-  //  3. sinon les articles écrits dans index.html (démo).
+  //  3. sinon : aucun article, un message l'indique.
   async function listeDesPages() {
     const cfg = window.ZINE_PAGES;
     if (cfg && cfg.pages && cfg.pages.length) {
@@ -157,15 +157,26 @@
     try {
       const rep = await fetch('copies/index.json', { cache: 'no-cache' });
       if (rep.ok) return await rep.json();
-    } catch (e) { /* pas de copies : mode démo */ }
+    } catch (e) { /* pas de copies */ }
     return null;
   }
 
-  async function chargerPages() {
-    if (etat.charge) return;
-    etat.charge = true;
+  // Appelée à l'ouverture ET avant la mise en pages : on garde la promesse
+  // pour que le second appel attende le premier au lieu de recharger.
+  function chargerPages() {
+    etat.charge = etat.charge || chargerPagesUneFois();
+    return etat.charge;
+  }
+
+  async function chargerPagesUneFois() {
     const liste = await listeDesPages();
-    if (!liste || !liste.pages.length) return;
+    if (!liste || !liste.pages.length) {
+      $('#articles').innerHTML =
+        '<p class="aucun-article">Aucun article : les copies des sites Framer ' +
+        '(copies/index.json) sont absentes. Lancer <code>node scripts/miroir.mjs</code> ' +
+        'ou le workflow GitHub « Zine ».</p>';
+      return;
+    }
     const selecteurs = liste.selecteurs || ['[data-framer-name="zine"]', 'main', '#main'];
     const nettoie = liste.nettoyer !== false;
     message(`Chargement de ${liste.pages.length} pages…`);
@@ -361,7 +372,9 @@
   // Ouvrir directement un mode via l'adresse : #apercu, #planches ou #imprimer
   const mode = location.hash.slice(1);
   setMode('site');
-  construireSommaire();
+  // Charger tout de suite les articles, pour qu'ils apparaissent aussi en mode « Site ».
+  chargerPages().then(() => { if (!etat.pagine) message(avertissement().trim()); })
+    .catch((err) => { console.error(err); message('Erreur : ' + err.message); });
   if (mode === 'apercu' || mode === 'planches' || mode === 'imprimer') {
     window.addEventListener('load', () => actions[mode]());
   }
