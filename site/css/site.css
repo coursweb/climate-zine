@@ -4,7 +4,7 @@
 
 :root {
   --encre: #141414;
-  --accent: #ff5a36;
+  --accent: #bdccaa;
   --fond: #f4f1ea;
   --texte: "Figtree", "Helvetica Neue", Arial, sans-serif;  /* texte courant et interface */
   --titre: "MFB Oldstyle", Georgia, serif;                  /* titres (graisse 700) */
@@ -103,6 +103,28 @@ body.mode-apercu .pagedjs_first_page { margin-left: var(--pagedjs-width); }
   box-shadow: 0 3px 14px rgba(0,0,0,.3);
 }
 .feuille > .pagedjs_page { flex: none; margin: 0 !important; box-shadow: none !important; }
+
+/* Règles de Paged.js à reconduire après l'imposition.
+   Paged.js les écrit sous la forme « .pagedjs_pages > .pagedjs_page > … » ;
+   imposer() remplace .pagedjs_pages par .planches > .feuille, elles ne s'appliquaient
+   donc plus dans les planches. Conséquence observée : un élément coupé en bas d'une
+   page (ex. un article) retrouvait en haut de la page suivante ses marges et padding,
+   le contenu descendait et ce qui dépassait disparaissait (double page invisible). */
+.feuille .pagedjs_margin:not(.hasContent) { visibility: hidden; }
+.feuille .pagedjs_margin .pagedjs_margin-content { width: 100%; }
+.feuille > .pagedjs_page > .pagedjs_sheet > .pagedjs_pagebox > .pagedjs_area > div [data-split-to] {
+  margin-bottom: unset;
+  padding-bottom: unset;
+}
+.feuille > .pagedjs_page > .pagedjs_sheet > .pagedjs_pagebox > .pagedjs_area > div [data-split-from] {
+  text-indent: unset;
+  margin-top: unset;
+  padding-top: unset;
+  initial-letter: unset;
+}
+.feuille > .pagedjs_page > .pagedjs_sheet > .pagedjs_pagebox > .pagedjs_area > div [data-split-to]:not([data-footnote-call])::after { content: unset; }
+.feuille > .pagedjs_page > .pagedjs_sheet > .pagedjs_pagebox > .pagedjs_area > div [data-split-from]:not([data-footnote-call])::before { content: unset; }
+.feuille > .pagedjs_page > .pagedjs_sheet > .pagedjs_pagebox > .pagedjs_area > div li[data-split-from]:first-of-type { list-style: none; }
 .feuille::after {                 /* ligne de pli, écran seulement */
   content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
   border-left: 1px dashed rgba(0,0,0,.35); pointer-events: none;

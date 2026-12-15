@@ -20,7 +20,7 @@ Publication web-to-print « climate zine » pour un cours de web-design (Eracom)
   3. impose : fige les folios (`counter-reset: page N` inline), complète à un multiple de 4 avec des pages blanches **avant la dernière page** (4e de couverture), range les pages sur des `.feuille` A4 : feuille k recto `N−2k | 2k+1`, verso `2k+2 | N−2k−1` ;
   4. injecte `@page { size: 297mm 210mm; margin: 0 }` après les styles de Paged.js et appelle `window.print()`.
   Modes via l'URL : `#apercu`, `#planches`, `#imprimer`. Option `CONFIG.chasseParFeuille` (compensation de la chasse, mm).
-- **Doubles pages** : une Frame `zine-double` (dans la Frame `zine`) → `marquerDoubles()` (avant `nettoyer`, qui aplatit les div) la remplace par `<figure data-double><img>`, puis `construireDoubles()` crée `.double-page.double-gauche` + `.double-droite` (même image). CSS : page nommée `double` (marge 0, déclarée aussi en `:left`/`:right`), `break-before: left` puis `right`, hauteur 209 mm, img 296 × 210 mm en `object-fit: cover`, décalée de −148 mm à droite. Testé le 10.12.2026 avec une fausse copie.
+- **Doubles pages** : une Frame `zine-double` (dans la Frame `zine`) → `marquerDoubles()` (avant `nettoyer`, qui aplatit les div) la remplace par `<figure data-double><img>`, puis `construireDoubles()` crée `.double-page.double-gauche` + `.double-droite` (même image). CSS : page nommée `double` (marge 0, déclarée aussi en `:left`/`:right`), `break-before: left` puis `right`, hauteur 209 mm, img 296 × 210 mm en `object-fit: cover`, décalée de −148 mm à droite. Le reste du contenu de la Frame (texte) est gardé après la double page ; si l'article s'ouvre sur la double page, son numéro passe après. Image dans le flux (pas d'absolu), `margin-left: −148mm` à droite. Testé avec `cz-guitare` (15.12.2026).
 - **`site/bouton.js`** : inclus dans chaque site Framer par `<script src=".../bouton.js" defer>` (Custom Code, fin de body). Ajoute un bouton flottant qui ouvre la page d'impression en `#planches`.
 - Les articles de démonstration ont été supprimés (10.12.2026) : la page ne montre que les vrais contenus, chargés dès l'ouverture (aussi en mode « Site »). Sans copies, un message « Aucun article » s'affiche.
 
@@ -30,6 +30,9 @@ Publication web-to-print « climate zine » pour un cours de web-design (Eracom)
 - `@page dos { margin: 0 }` est écrasé par `@page :left/:right` → déclarer aussi `@page dos:left` et `@page dos:right`, **règles séparées** (les listes avec virgule ne sont pas supportées).
 - `display: flex` + hauteur fixe sur un bloc → mal fragmenté par Paged.js.
 - En mode planches, le padding écran de `.planches` doit être annulé en `@media print`, sinon une page A4 de trop.
+- Les règles de Paged.js sur les éléments coupés (`[data-split-from]` : marge/padding haut annulés…) sont écrites `.pagedjs_pages > .pagedjs_page > …` ; `imposer()` remplace `.pagedjs_pages` par `.planches > .feuille`, elles sont donc **recopiées dans `site.css`** sous `.feuille > .pagedjs_page > …`. Sans elles (15.12.2026) : contenu décalé vers le bas dans les planches à l'écran, double page invisible (rangée dans la « colonne suivante » de Paged.js, écart 1000 px). Ne pas donner la classe `pagedjs_pages` aux feuilles : le CSS d'impression de Paged.js leur imposerait `display: block`.
+- Pas de `position: absolute` débordant dans une page Paged.js (colonnes CSS) : préférer le flux normal + `overflow: hidden`.
+- `site.css` n'est pas cloisonné (`article`, `figure`… s'appliquent aussi aux pages A5) : le filet au-dessus des articles en vient.
 
 ## Tests déjà faits (Playwright + Chrome headless)
 

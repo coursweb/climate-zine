@@ -98,19 +98,22 @@
 
   /* Doubles pages : une Frame nommée « zine-double » (dans la Frame « zine »)
      devient une image étalée sur deux pages A5 en vis-à-vis.
-     Étape 1 (avant nettoyer, qui aplatit les <div> Framer) : on remplace la Frame
-     par un simple <figure data-double> contenant sa première image. */
+     Étape 1 (avant nettoyer, qui aplatit les <div> Framer) : on remplace la
+     première image de la Frame par un simple <figure data-double>, placé en tête ;
+     le reste du contenu de la Frame (texte…) est gardé et suit la double page. */
   function marquerDoubles(racine) {
     racine.querySelectorAll('[data-framer-name="zine-double"]').forEach((frame) => {
       const img = frame.querySelector('img');
-      if (!img) { frame.remove(); return; }
+      if (!img) { frame.replaceWith(...frame.childNodes); return; }
       const figure = document.createElement('figure');
       figure.dataset.double = '';
       const copie = document.createElement('img');
       copie.setAttribute('src', img.getAttribute('src'));
       copie.setAttribute('alt', img.getAttribute('alt') || '');
       figure.append(copie);
-      frame.replaceWith(figure);
+      // Retirer l'image d'origine, avec le conteneur Framer qui la porte (remplissage image)
+      (img.closest('[data-framer-background-image-wrapper]') || img).remove();
+      frame.replaceWith(figure, ...frame.childNodes);
     });
   }
 
@@ -172,6 +175,12 @@
       construireDoubles(contenu);
       article.innerHTML =
         `<p class="numero">${String(i + 1).padStart(2, '0')}</p>` + contenu.innerHTML;
+      // Article qui s'ouvre sur une double page : le numéro passe après l'image,
+      // sinon il resterait seul sur une page (la double page commence à gauche).
+      const numero = article.querySelector('.numero');
+      if (numero.nextElementSibling?.classList.contains('double')) {
+        numero.nextElementSibling.after(numero);
+      }
     } catch (err) {
       // Une page en erreur ne bloque pas les autres : elle apparaît dans le zine.
       console.error('Page non chargée :', origine.href, err);

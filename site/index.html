@@ -207,24 +207,28 @@ figcaption { font: 400 7pt var(--texte); color: var(--gris); margin-top: 1.5mm; 
    la moitié gauche sur une page paire (gauche), la moitié droite sur la page suivante. */
 .double-page {
   page: double;
-  position: relative;
   height: 209mm;            /* pas 210 mm : sinon une page de plus (voir couverture) */
   overflow: hidden;
   break-inside: avoid;
 }
 .double-gauche { break-before: left; }    /* Paged.js ajoute une page blanche si besoin */
 .double-droite { break-before: right; }
+/* Pas de position: absolute ici : Paged.js découpe chaque page en colonnes
+   (écart de 1000 px) et, à l'écran, Chrome rangeait l'image absolue dans la
+   « colonne suivante », hors de la page (planches vides, PDF pourtant correct).
+   L'image reste dans le flux et la page de droite la décale par une marge négative. */
 article .double-page img {
-  position: absolute;
-  top: 0;
+  display: block;
   width: 296mm;             /* deux pages A5 côte à côte */
-  height: 210mm;
+  height: 209mm;            /* = hauteur du bloc : rien ne dépasse vers le bas */
   max-width: none;
   margin: 0;
   object-fit: cover;        /* remplit la double page, quitte à rogner l'image */
 }
-.double-gauche img { left: 0; }
-.double-droite img { left: -148mm; }
+article .double-droite img { margin-left: -148mm; }
+/* Le filet au-dessus de l'article (site.css) ne doit pas se répéter en haut
+   des pages suivantes : il décalait aussi la double page de 3 px. */
+article[data-split-from] { border-top: 0; }
 
 /* Le fond des pages pleines couvre aussi le millimètre restant */
 .pagedjs_couverture_page .pagedjs_sheet { background: #c3c3c3; }
