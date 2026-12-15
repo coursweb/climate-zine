@@ -31,6 +31,7 @@ Publication web-to-print « climate zine » pour un cours de web-design (Eracom)
 - `display: flex` + hauteur fixe sur un bloc → mal fragmenté par Paged.js.
 - En mode planches, le padding écran de `.planches` doit être annulé en `@media print`, sinon une page A4 de trop.
 - Les règles de Paged.js sur les éléments coupés (`[data-split-from]` : marge/padding haut annulés…) sont écrites `.pagedjs_pages > .pagedjs_page > …` ; `imposer()` remplace `.pagedjs_pages` par `.planches > .feuille`, elles sont donc **recopiées dans `site.css`** sous `.feuille > .pagedjs_page > …`. Sans elles (15.12.2026) : contenu décalé vers le bas dans les planches à l'écran, double page invisible (rangée dans la « colonne suivante » de Paged.js, écart 1000 px). Ne pas donner la classe `pagedjs_pages` aux feuilles : le CSS d'impression de Paged.js leur imposerait `display: block`.
+- Une image plus haute que la zone de texte (175 mm) est rejetée hors de la page par Paged.js, dans tous les modes (image d'emmaüs, 15.12.2026) → `article img { width: auto; max-height: 165mm }` (`width: auto` annule l'attribut `width` de Framer, sinon l'image est déformée) ; `max-height: none` pour la double page.
 - Pas de `position: absolute` débordant dans une page Paged.js (colonnes CSS) : préférer le flux normal + `overflow: hidden`.
 - `site.css` n'est pas cloisonné (`article`, `figure`… s'appliquent aussi aux pages A5) : le filet au-dessus des articles en vient.
 

@@ -156,7 +156,15 @@ article h1, article h2:first-of-type {
   margin: 0 0 3mm;
 }
 article h2:not(:first-of-type) { font: 700 13pt/1.1 var(--titre); margin: 5mm 0 2mm; break-after: avoid; }
-article img { max-width: 100%; height: auto; display: block; margin: 4mm 0; break-inside: avoid; }
+/* Une image doit toujours tenir dans une page : Paged.js ne peut pas la couper
+   et, trop haute, il la rejette hors de la page (invisible dans tous les modes).
+   Zone de texte : 210 − 16 − 19 = 175 mm, moins les marges de l'image (2 × 4 mm).
+   width: auto annule l'attribut width de Framer, pour garder les proportions. */
+article img {
+  width: auto; height: auto;
+  max-width: 100%; max-height: 165mm;
+  display: block; margin: 4mm 0; break-inside: avoid;
+}
 .numero { font: 700 30pt/1 var(--titre); color: var(--accent); margin-bottom: 4mm; }
 .auteur { font: 500 7.5pt var(--texte); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4mm; }
 .chapo { font-style: italic; font-size: 11pt; line-height: 1.35; margin-bottom: 5mm; text-indent: 0 !important; }
@@ -222,6 +230,7 @@ article .double-page img {
   width: 296mm;             /* deux pages A5 côte à côte */
   height: 209mm;            /* = hauteur du bloc : rien ne dépasse vers le bas */
   max-width: none;
+  max-height: none;         /* pas la limite des images ordinaires (165 mm) */
   margin: 0;
   object-fit: cover;        /* remplit la double page, quitte à rogner l'image */
 }
