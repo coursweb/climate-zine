@@ -141,10 +141,9 @@ p + p { text-indent: 1.2em; }
 
 /* ---------- Articles ---------- */
 article { break-before: page; }
-/* Article qui s'ouvre sur une double page : seul le saut de la double page compte
-   (page de gauche). Si l'article gardait aussi le sien, Paged.js en ferait deux
-   (page de début vide + page blanche). « avoid » et non « auto » : Paged.js ignore auto. */
-article.ouvre-double { break-before: avoid; }
+/* Pas de « break-before: avoid » : avec une image insécable juste avant,
+   Paged.js boucle (« Layout repeated ») et la mise en pages s'arrête.
+   Une double page qui ouvre un article est sortie de l'article par zine.js. */
 article h1, article h2:first-of-type {
   string-set: titre content(text);   /* alimente le titre courant */
   font: 700 19pt/1.02 var(--titre);
@@ -224,19 +223,22 @@ figcaption { font: 400 7pt var(--texte); color: var(--gris); margin-top: 1.5mm; 
 /* ---------- Doubles pages (Frame Framer « zine-double ») ----------
    L'image est coupée en deux pages A5 pleines, sans marge :
    la moitié gauche sur une page paire (gauche), la moitié droite sur la page suivante. */
+/* Le saut « à gauche » et la page nommée sont portés par le conteneur .double :
+   portés par .double-gauche, le conteneur commençait seul sur une page (vide)
+   et Paged.js faisait un second saut (page vide + page blanche). */
+.double { page: double; break-before: left; }   /* Paged.js ajoute une page blanche si besoin */
 .double-page {
   page: double;
   height: 209mm;            /* pas 210 mm : sinon une page de plus (voir couverture) */
   overflow: hidden;
   break-inside: avoid;
 }
-.double-gauche { break-before: left; }    /* Paged.js ajoute une page blanche si besoin */
 .double-droite { break-before: right; }
 /* Pas de position: absolute ici : Paged.js découpe chaque page en colonnes
    (écart de 1000 px) et, à l'écran, Chrome rangeait l'image absolue dans la
    « colonne suivante », hors de la page (planches vides, PDF pourtant correct).
    L'image reste dans le flux et la page de droite la décale par une marge négative. */
-article .double-page img {
+.double-page img {           /* aussi hors article (double page qui ouvre un article) */
   display: block;
   width: 296mm;             /* deux pages A5 côte à côte */
   height: 209mm;            /* = hauteur du bloc : rien ne dépasse vers le bas */
@@ -245,7 +247,7 @@ article .double-page img {
   margin: 0;
   object-fit: cover;        /* remplit la double page, quitte à rogner l'image */
 }
-article .double-droite img { margin-left: -148mm; }
+.double-droite img { margin-left: -148mm; }
 /* Le filet au-dessus de l'article (site.css) ne doit pas se répéter en haut
    des pages suivantes : il décalait aussi la double page de 3 px. */
 article[data-split-from] { border-top: 0; }

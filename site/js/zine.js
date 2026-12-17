@@ -175,9 +175,6 @@
       construireDoubles(contenu);
       // Pas de numéro d'article : le contenu de la Frame, tel quel.
       article.innerHTML = contenu.innerHTML;
-      // Article qui s'ouvre sur une double page : il ne demande pas de saut de page,
-      // celui de la double page suffit (voir article.ouvre-double dans index.html).
-      if (article.firstElementChild?.classList.contains('double')) article.classList.add('ouvre-double');
     } catch (err) {
       // Une page en erreur ne bloque pas les autres : elle apparaît dans le zine.
       console.error('Page non chargée :', origine.href, err);
@@ -235,8 +232,23 @@
     etat.vides = tous.filter(articleVide).map((a) => a.dataset.source);
     if (etat.vides.length) console.info('Sites sans contenu, ignorés :', etat.vides);
     $('#articles').replaceChildren(...articles);
+    sortirDoublesDOuverture(articles);
     construireSommaire();
     if (liste.date) etat.copie = new Date(liste.date);
+  }
+
+  /* Article qui s'ouvre sur une double page : la double page est placée juste
+     AVANT l'article (hors de lui). Sinon l'article (break-before: page) et la
+     double page (break-before: left) font deux sauts : page vide + page blanche.
+     Hors de l'article, elle suit directement le contenu précédent, et l'article
+     reprend normalement après elle. data-article la relie à l'article (sommaire). */
+  function sortirDoublesDOuverture(articles) {
+    for (const article of articles) {
+      const double = article.firstElementChild;
+      if (!double?.classList.contains('double')) continue;
+      double.dataset.article = article.id;
+      article.before(double);
+    }
   }
 
   const articleVide = (a) =>
@@ -306,6 +318,9 @@
     // Les morceaux d'un article coupé par Paged.js partagent le même data-ref.
     rendu.querySelectorAll('.sommaire a[href^="#"]').forEach((lien) => {
       const id = lien.getAttribute('href').slice(1);
+      // Article ouvert par une double page (placée avant lui) : renvoyer à la double page.
+      const double = rendu.querySelector(`.pagedjs_page [data-article="${CSS.escape(id)}"]`);
+      if (double) { lien.dataset.page = pages.indexOf(double.closest('.pagedjs_page')); return; }
       const debut = rendu.querySelector(`.pagedjs_page [id="${CSS.escape(id)}"]`);
       if (!debut) return;
       const ref = debut.dataset.ref;
