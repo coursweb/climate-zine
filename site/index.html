@@ -141,6 +141,10 @@ p + p { text-indent: 1.2em; }
 
 /* ---------- Articles ---------- */
 article { break-before: page; }
+/* Article qui s'ouvre sur une double page : seul le saut de la double page compte
+   (page de gauche). Si l'article gardait aussi le sien, Paged.js en ferait deux
+   (page de début vide + page blanche). « avoid » et non « auto » : Paged.js ignore auto. */
+article.ouvre-double { break-before: avoid; }
 article h1, article h2:first-of-type {
   string-set: titre content(text);   /* alimente le titre courant */
   font: 700 19pt/1.02 var(--titre);

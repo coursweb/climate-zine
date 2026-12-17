@@ -175,6 +175,9 @@
       construireDoubles(contenu);
       // Pas de numéro d'article : le contenu de la Frame, tel quel.
       article.innerHTML = contenu.innerHTML;
+      // Article qui s'ouvre sur une double page : il ne demande pas de saut de page,
+      // celui de la double page suffit (voir article.ouvre-double dans index.html).
+      if (article.firstElementChild?.classList.contains('double')) article.classList.add('ouvre-double');
     } catch (err) {
       // Une page en erreur ne bloque pas les autres : elle apparaît dans le zine.
       console.error('Page non chargée :', origine.href, err);
@@ -306,8 +309,13 @@
       const debut = rendu.querySelector(`.pagedjs_page [id="${CSS.escape(id)}"]`);
       if (!debut) return;
       const ref = debut.dataset.ref;
-      const n = pages.findIndex((p) => !pageVide(p) &&
-        (ref ? p.querySelector(`[data-ref="${CSS.escape(ref)}"]`) : p.contains(debut)));
+      // Première page où le morceau de l'article a lui-même du contenu
+      // (son début peut être un morceau vide, en bas de la page précédente).
+      const n = pages.findIndex((p) => {
+        const morceau = ref ? p.querySelector(`[data-ref="${CSS.escape(ref)}"]`)
+                            : (p.contains(debut) ? debut : null);
+        return morceau && !articleVide(morceau);
+      });
       if (n >= 0) lien.dataset.page = n;
     });
   }
