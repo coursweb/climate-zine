@@ -68,8 +68,8 @@ figure { margin: 2rem 0; }
 .site .double-page img { display: block; width: 100%; height: auto; }
 figcaption { font: .8rem var(--texte); opacity: .6; margin-top: .4rem; }
 
-.dos { background: var(--encre); color: #fff; padding: 2rem; margin: 4rem -1.25rem 0; font-family: var(--texte); }
-.dos-titre { font: 700 3rem/1 var(--titre); color: var(--accent); margin: 0 0 1rem; }
+.dos { background: #fff; color: var(--encre); border-top: 1px solid var(--encre); padding: 2rem; margin: 4rem -1.25rem 0; font-family: var(--texte); }
+.dos-titre { font: 700 3rem/1 var(--titre); color: var(--encre); margin: 0 0 1rem; }
 
 /* =========================================================
    MODES « PAGES » (aperçu A5 et planches)
