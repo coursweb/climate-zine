@@ -38,15 +38,14 @@
   margin: 16mm 13mm 19mm 13mm;
 }
 
+/* Folios : pas dans les coins du bas. Seules les pages de droite portent
+   un numéro « gauche.droite » (1.2, 13.14…), dans la marge extérieure, à mi-hauteur.
+   Il est posé par zine.js (numeroterPages) : voir .folio plus bas. */
+
 /* Petit fond de cahier : marge intérieure (côté pli) plus large */
 @page :left {
   margin-left: 13mm;
   margin-right: 16mm;
-  @bottom-left {
-    content: counter(page);
-    font: 500 8pt var(--texte);
-    color: var(--encre);
-  }
   @top-left {
     content: "Climate Zine";
     font: 500 7pt var(--texte);
@@ -58,12 +57,7 @@
 
 @page :right {
   margin-left: 16mm;
-  margin-right: 13mm;
-  @bottom-right {
-    content: counter(page);
-    font: 500 8pt var(--texte);
-    color: var(--encre);
-  }
+  margin-right: 20mm;           /* marge extérieure élargie : elle porte le folio (.folio) */
   @top-right {
     content: string(titre);
     font: 500 7pt var(--texte);
@@ -144,7 +138,7 @@ p + p { text-indent: 1.2em; }
 .sommaire a::before { content: counter(s, decimal-leading-zero); color: var(--accent); }
 .sommaire a .t { flex: 1; }
 /* Numéro de page calculé automatiquement par Paged.js */
-.sommaire a::after { content: target-counter(attr(href url), page); }
+.sommaire a::after { content: attr(data-page); }   /* rempli par zine.js après la mise en pages */
 .ours { font: 400 7pt/1.4 var(--texte); color: var(--gris); margin-top: 6mm; }
 
 /* ---------- Articles ---------- */
@@ -209,6 +203,22 @@ figcaption { font: 400 7pt var(--texte); color: var(--gris); margin-top: 1.5mm; 
 .dos p + p { text-indent: 0; }
 .dos-titre { font: 700 40pt/1 var(--titre); color: var(--accent); margin-bottom: 4mm; }
 .dos-colophon { margin-top: 4mm; font-size: 7pt; opacity: .7; }
+
+/* ---------- Folios ----------
+   Numérotation sans la couverture (couverture = 0) : chaque double page porte
+   « gauche.droite » sur sa page de droite, centré dans la marge de droite (20 mm, voir @page :right),
+   à 50 % de la hauteur de la page. Élément ajouté par zine.js dans .pagedjs_sheet. */
+.folio {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 20mm;              /* = marge droite des pages de droite */
+  transform: translateY(-50%);
+  text-align: center;
+  font: 500 8pt/1 var(--texte);
+  color: var(--encre);
+  white-space: nowrap;
+}
 
 /* ---------- Doubles pages (Frame Framer « zine-double ») ----------
    L'image est coupée en deux pages A5 pleines, sans marge :

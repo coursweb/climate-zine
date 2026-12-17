@@ -269,6 +269,45 @@
     const flow = await previewer.preview(contenu, [{ 'zine.css': css }], rendu);
     etat.pagine = true;
     etat.total = flow.total;
+    numeroterPages();
+  }
+
+  /* Folios et numéros du sommaire, posés une fois les pages connues
+     (avant l'imposition, qui change l'ordre des pages dans le DOM).
+     Numérotation sans la couverture : couverture = 0, puis 1, 2, 3…
+     Seules les pages de droite portent un folio « gauche.droite » (1.2, 13.14…),
+     sauf les pages pleines (couverture, double page, 4e) et les pages blanches. */
+  // Page sans rien à voir : ni texte ni image. Cas d'un article qui s'ouvre sur une
+  // double page : Paged.js y laisse le début (vide) de l'article avant de passer
+  // à la page de gauche suivante ; elle n'est pas marquée « blank » par Paged.js.
+  const pageVide = (page) => {
+    const c = page.querySelector('.pagedjs_page_content');
+    return !c.textContent.trim() && !c.querySelector('img, svg, video, canvas, iframe');
+  };
+
+  function numeroterPages() {
+    const pages = [...rendu.querySelectorAll('.pagedjs_pages > .pagedjs_page')];
+    const sansFolio = ['pagedjs_couverture_page', 'pagedjs_double_page',
+                       'pagedjs_dos_page', 'pagedjs_blank_page'];
+    pages.forEach((page, n) => {
+      if (n < 2 || !page.classList.contains('pagedjs_right_page')) return;
+      if (sansFolio.some((c) => page.classList.contains(c)) || pageVide(page)) return;
+      const folio = document.createElement('div');
+      folio.className = 'folio';
+      folio.textContent = `${n - 1}.${n}`;
+      page.querySelector('.pagedjs_sheet').append(folio);
+    });
+    // Sommaire : première page où l'article est visible (même numérotation).
+    // Les morceaux d'un article coupé par Paged.js partagent le même data-ref.
+    rendu.querySelectorAll('.sommaire a[href^="#"]').forEach((lien) => {
+      const id = lien.getAttribute('href').slice(1);
+      const debut = rendu.querySelector(`.pagedjs_page [id="${CSS.escape(id)}"]`);
+      if (!debut) return;
+      const ref = debut.dataset.ref;
+      const n = pages.findIndex((p) => !pageVide(p) &&
+        (ref ? p.querySelector(`[data-ref="${CSS.escape(ref)}"]`) : p.contains(debut)));
+      if (n >= 0) lien.dataset.page = n;
+    });
   }
 
   /* ---------- 2. Imposition ---------- */
