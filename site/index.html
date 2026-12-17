@@ -127,18 +127,16 @@ p + p { text-indent: 1.2em; }
 /* ---------- Sommaire ---------- */
 .sommaire { page: sommaire; }
 .sommaire h2 { font: 700 20pt/1 var(--titre); margin: 0 0 6mm; }
-.sommaire ol { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+.sommaire ol { list-style: none; padding: 0; margin: 0; }   /* articles non numérotés */
 .sommaire li {
-  counter-increment: s;
   font: 500 8.5pt/1.3 var(--texte);
   padding: 1.6mm 0;
   border-bottom: .25pt solid #bbb;
 }
 .sommaire a { color: inherit; text-decoration: none; display: flex; gap: 3mm; }
-.sommaire a::before { content: counter(s, decimal-leading-zero); color: var(--accent); }
 .sommaire a .t { flex: 1; }
-/* Numéro de page calculé automatiquement par Paged.js */
-.sommaire a::after { content: attr(data-page); }   /* rempli par zine.js après la mise en pages */
+/* Numéro de page (même numérotation que les folios), rempli par zine.js après la mise en pages */
+.sommaire a::after { content: attr(data-page); }
 .ours { font: 400 7pt/1.4 var(--texte); color: var(--gris); margin-top: 6mm; }
 
 /* ---------- Articles ---------- */
@@ -159,7 +157,6 @@ article img {
   max-width: 100%; max-height: 165mm;
   display: block; margin: 4mm 0; break-inside: avoid;
 }
-.numero { font: 700 30pt/1 var(--titre); color: var(--accent); margin-bottom: 4mm; }
 .auteur { font: 500 7.5pt var(--texte); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4mm; }
 .chapo { font-style: italic; font-size: 11pt; line-height: 1.35; margin-bottom: 5mm; text-indent: 0 !important; }
 .chapo + p { text-indent: 0; }

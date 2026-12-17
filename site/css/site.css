@@ -45,12 +45,11 @@ body { margin: 0; background: var(--fond); color: var(--encre); font-family: var
 .cv-motif { height: 4rem; margin-top: 2rem; background: repeating-linear-gradient(90deg, #fff 0 6px, transparent 6px 24px); }
 
 .sommaire h2 { font: 700 1.6rem var(--titre); }
-.sommaire ol { padding-left: 1.5rem; font-family: var(--texte); }
+.sommaire ol { list-style: none; padding-left: 0; font-family: var(--texte); }   /* articles non numérotés */
 .sommaire a { color: inherit; }
 .ours { font: .85rem var(--texte); opacity: .6; }
 
 article { border-top: 3px solid var(--encre); margin-top: 4rem; padding-top: 1.5rem; }
-.numero { font: 700 2.5rem/1 var(--titre); color: var(--accent); margin: 0; }
 article h2 { font: 700 2.2rem/1.05 var(--titre); letter-spacing: -.02em; margin: .5rem 0; }
 .auteur { font: 500 .8rem var(--texte); text-transform: uppercase; letter-spacing: .08em; }
 .chapo { font-style: italic; font-size: 1.3rem; line-height: 1.4; }

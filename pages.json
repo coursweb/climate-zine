@@ -1,6 +1,7 @@
 {
   "selecteurs": ["[data-framer-name=\"zine\"]", "main", "#main"],
   "pages": [
+    "https://cz-credits.framer.website/a-propos",
     "https://cz-guitare.framer.website/",
     "https://emmaus.framer.website/",
     "https://cz-lynx.framer.website/",
@@ -12,7 +13,6 @@
     "https://cz-amphibiens.framer.website/",
     "https://cz-vd-desimp.framer.website/",
     "https://sig-manuel.framer.website/",
-    "https://cz-credits.framer.website/",
-    "https://cz-credits.framer.website/a-propos"
+    "https://cz-credits.framer.website/"
   ]
 }

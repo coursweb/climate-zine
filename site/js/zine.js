@@ -173,14 +173,8 @@
       marquerDoubles(contenu);
       if (nettoie) nettoyer(contenu);
       construireDoubles(contenu);
-      article.innerHTML =
-        `<p class="numero">${String(i + 1).padStart(2, '0')}</p>` + contenu.innerHTML;
-      // Article qui s'ouvre sur une double page : le numéro passe après l'image,
-      // sinon il resterait seul sur une page (la double page commence à gauche).
-      const numero = article.querySelector('.numero');
-      if (numero.nextElementSibling?.classList.contains('double')) {
-        numero.nextElementSibling.after(numero);
-      }
+      // Pas de numéro d'article : le contenu de la Frame, tel quel.
+      article.innerHTML = contenu.innerHTML;
     } catch (err) {
       // Une page en erreur ne bloque pas les autres : elle apparaît dans le zine.
       console.error('Page non chargée :', origine.href, err);
@@ -230,12 +224,20 @@
     const nettoie = liste.nettoyer !== false;
     message(`Chargement de ${liste.pages.length} pages…`);
     // En parallèle, mais l'ordre de la liste est conservé.
-    const articles = await Promise.all(
+    const tous = await Promise.all(
       liste.pages.map((entree, i) => chargerUnePage(entree, i, selecteurs, nettoie)));
+    // Sites encore vides (ni texte ni image) : ignorés, ni page blanche ni entrée au sommaire.
+    // Une page en erreur (« Page non chargée ») a du texte : elle reste visible.
+    const articles = tous.filter((a) => !articleVide(a));
+    etat.vides = tous.filter(articleVide).map((a) => a.dataset.source);
+    if (etat.vides.length) console.info('Sites sans contenu, ignorés :', etat.vides);
     $('#articles').replaceChildren(...articles);
     construireSommaire();
     if (liste.date) etat.copie = new Date(liste.date);
   }
+
+  const articleVide = (a) =>
+    !a.textContent.trim() && !a.querySelector('img, svg, video, canvas, iframe');
 
   // Sommaire généré à partir du premier titre de chaque article.
   function construireSommaire() {
@@ -444,7 +446,8 @@
 
   const avertissement = () =>
     (etat.copie ? ` Copie des pages : ${etat.copie.toLocaleString('fr-CH')}.` : '') +
-    (etat.erreurs ? ` ⚠ ${etat.erreurs} page(s) non chargée(s), voir la console.` : '');
+    (etat.erreurs ? ` ⚠ ${etat.erreurs} page(s) non chargée(s), voir la console.` : '') +
+    (etat.vides?.length ? ` ${etat.vides.length} site(s) encore vide(s), ignoré(s).` : '');
 
   const actions = { site: retourSite, apercu: afficherApercu, planches: afficherPlanches, imprimer };
 
