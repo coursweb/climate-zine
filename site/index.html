@@ -33,9 +33,12 @@
 }
 
 /* ---------- Pages ---------- */
+/* Marges de sécurité : les bords extérieurs, le haut et le bas des pages A5 sont
+   les bords de la feuille A4, que beaucoup d'imprimantes n'impriment pas (≈ 5 mm).
+   Le pli (marge intérieure) n'est pas concerné. */
 @page {
   size: A5;                     /* 148mm 210mm */
-  margin: 16mm 13mm 19mm 13mm;
+  margin: 20mm 18mm 22mm 18mm;
 }
 
 /* Folios : pas dans les coins du bas. Seules les pages de droite portent
@@ -44,8 +47,8 @@
 
 /* Petit fond de cahier : marge intérieure (côté pli) plus large */
 @page :left {
-  margin-left: 13mm;
-  margin-right: 16mm;
+  margin-left: 18mm;            /* extérieur */
+  margin-right: 15mm;           /* pli */
   @top-left {
     content: "Climate Zine";
     font: 500 7pt var(--texte);
@@ -56,8 +59,8 @@
 }
 
 @page :right {
-  margin-left: 16mm;
-  margin-right: 20mm;           /* marge extérieure élargie : elle porte le folio (.folio) */
+  margin-left: 15mm;            /* pli */
+  margin-right: 22mm;           /* extérieur, élargie : elle porte le folio (.folio) */
   @top-right {
     content: string(titre);
     font: 500 7pt var(--texte);
@@ -101,7 +104,7 @@ p + p { text-indent: 1.2em; }
   page: couverture;
   height: 209mm;   /* un peu moins que 210 mm : sinon le bloc déborde d'un pixel et crée une page de plus */
   box-sizing: border-box;
-  padding: 14mm 12mm;
+  padding: 18mm 16mm;           /* marge de sécurité (bords non imprimés) */
   background: var(--accent);
   color: #fff;
   display: flex;
@@ -153,11 +156,11 @@ article h1, article h2:first-of-type {
 article h2:not(:first-of-type) { font: 700 13pt/1.1 var(--titre); margin: 5mm 0 2mm; break-after: avoid; }
 /* Une image doit toujours tenir dans une page : Paged.js ne peut pas la couper
    et, trop haute, il la rejette hors de la page (invisible dans tous les modes).
-   Zone de texte : 210 − 16 − 19 = 175 mm, moins les marges de l'image (2 × 4 mm).
+   Zone de texte : 210 − 20 − 22 = 168 mm, moins les marges de l'image (2 × 4 mm).
    width: auto annule l'attribut width de Framer, pour garder les proportions. */
 article img {
   width: auto; height: auto;
-  max-width: 100%; max-height: 165mm;
+  max-width: 100%; max-height: 158mm;
   display: block; margin: 4mm 0; break-inside: avoid;
 }
 .auteur { font: 500 7.5pt var(--texte); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4mm; }
@@ -195,24 +198,24 @@ figcaption { font: 400 7pt var(--texte); color: var(--gris); margin-top: 1.5mm; 
 .dos {
   page: dos;
   /* Pas de hauteur fixe ni de flex : Paged.js fragmente mal ces blocs.
-     Le fond noir est porté par la page (voir plus bas), le texte est poussé vers le bas. */
-  padding: 150mm 12mm 0;
-  color: #fff;
+     Fond blanc, texte noir ; le texte est poussé vers le bas. */
+  padding: 145mm 16mm 0;        /* 16 mm : marge de sécurité (bords non imprimés) */
+  color: var(--encre);
   font: 500 9pt/1.4 var(--texte);
 }
 .dos p + p { text-indent: 0; }
-.dos-titre { font: 700 40pt/1 var(--titre); color: var(--accent); margin-bottom: 4mm; }
+.dos-titre { font: 700 40pt/1 var(--titre); color: var(--encre); margin-bottom: 4mm; }
 .dos-colophon { margin-top: 4mm; font-size: 7pt; opacity: .7; }
 
 /* ---------- Folios ----------
    Numérotation sans la couverture (couverture = 0) : chaque double page porte
-   « gauche.droite » sur sa page de droite, centré dans la marge de droite (20 mm, voir @page :right),
+   « gauche.droite » sur sa page de droite, centré dans la marge de droite (22 mm, voir @page :right),
    à 50 % de la hauteur de la page. Élément ajouté par zine.js dans .pagedjs_sheet. */
 .folio {
   position: absolute;
   top: 50%;
   right: 0;
-  width: 20mm;              /* = marge droite des pages de droite */
+  width: 22mm;              /* = marge droite des pages de droite */
   transform: translateY(-50%);
   text-align: center;
   font: 500 8pt/1 var(--texte);
@@ -254,7 +257,6 @@ article[data-split-from] { border-top: 0; }
 
 /* Le fond des pages pleines couvre aussi le millimètre restant */
 .pagedjs_couverture_page .pagedjs_sheet { background: #c3c3c3; }
-.pagedjs_dos_page .pagedjs_sheet { background: #141414; }
 
   </style>
 </head>
